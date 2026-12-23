@@ -82,79 +82,60 @@ void draw_cloud_soft(SDL_Renderer *r, int cx, int cy, int scale, float alpha_mul
 }
 
 void draw_landscape(SDL_Renderer *r, float elapsed, bool is_playing, bool sora_sky) {
-    // Silky-smooth summer sky gradient (no blocky dithering)
-    const Col top = sora_sky ? Col{52, 102, 192, 255} : Col{72, 152, 224, 255};
-    const Col mid = sora_sky ? Col{122, 174, 240, 255} : Col{148, 206, 245, 255};
-    const Col hor = sora_sky ? Col{236, 244, 255, 255} : Col{234, 248, 246, 255};
-    for (int y = 0; y < 178; y += 2) {
-        const float t = static_cast<float>(y) / 178.f;
+    (void)sora_sky;
+    const Col top = {12, 9, 7, 255};
+    const Col mid = {30, 22, 14, 255};
+    const Col hor = {54, 38, 20, 255};
+    for (int y = 0; y < 180; y += 2) {
+        const float t = static_cast<float>(y) / 180.f;
         const Col sky = (t < 0.62f) ? lerp_col(top, mid, t / 0.62f) : lerp_col(mid, hor, (t - 0.62f) / 0.38f);
         ui_fill(r, 0, y, kScreenW, 2, sky);
     }
 
-    // Soft hazy sun glow
-    ui_fill_circle(r, 292, 34, 38, {255, 252, 232, 26});
-    ui_fill_circle(r, 292, 34, 25, {255, 253, 240, 44});
-    ui_fill_circle(r, 292, 34, 14, {255, 255, 250, 88});
+    // Soft atmospheric moon / beacon glow
+    ui_fill_circle(r, 348, 42, 46, {188, 128, 42, 30});
+    ui_fill_circle(r, 348, 42, 28, {188, 128, 42, 30});
+    ui_fill_circle(r, 348, 42, 13, {254, 228, 168, 78});
 
-    // Soft rounded drifting summer clouds
-    const float drift1 = std::fmod(elapsed * 4.0f, 640.f);
-    const float drift2 = std::fmod(elapsed * 2.5f + 260.f, 640.f);
-    const float drift3 = std::fmod(elapsed * 3.1f + 460.f, 640.f);
-    draw_cloud_soft(r, static_cast<int>(drift1) - 80, 56, 20, 0.88f, sora_sky);
-    draw_cloud_soft(r, static_cast<int>(drift2) - 80, 74, 26, 0.82f, sora_sky);
-    draw_cloud_soft(r, static_cast<int>(drift3) - 80, 42, 16, 0.72f, sora_sky);
-
-    // Distant hazy blue-green mountain range
+    // Distant silhouette ridges
     for (int x = 0; x < kScreenW; x += 2) {
         const float fx = static_cast<float>(x);
-        const float h = 34.f + 16.f * std::sin(fx * 0.014f + 0.6f) + 9.f * std::sin(fx * 0.031f + 2.1f);
-        const int top_y = 166 - static_cast<int>(h);
-        ui_fill(r, x, top_y, 2, kScreenH - top_y, {124, 178, 158, 255});
-        ui_fill(r, x, top_y, 2, 3, {162, 206, 188, 255});
+        const float h = 32.f + 14.f * std::sin(fx * 0.015f + 0.8f) + 8.f * std::sin(fx * 0.033f + 1.9f);
+        const int top_y = 168 - static_cast<int>(h);
+        ui_fill(r, x, top_y, 2, kScreenH - top_y, {28, 20, 12, 255});
+        ui_fill(r, x, top_y, 2, 2, {198, 152, 72, 160});
     }
 
-    // Mid-ground lush Japanese countryside hills
+    // Foreground horizon
     for (int x = 0; x < kScreenW; x += 2) {
         const float fx = static_cast<float>(x);
-        const float h = 24.f + 13.f * std::sin(fx * 0.019f + 2.4f) + 6.f * std::cos(fx * 0.044f);
-        const int top_y = 186 - static_cast<int>(h);
-        ui_fill(r, x, top_y, 2, kScreenH - top_y, {82, 150, 96, 255});
-        ui_fill(r, x, top_y, 2, 4, {110, 180, 114, 255});
+        const float h = 22.f + 11.f * std::sin(fx * 0.021f + 2.6f) + 5.f * std::cos(fx * 0.048f);
+        const int top_y = 188 - static_cast<int>(h);
+        ui_fill(r, x, top_y, 2, kScreenH - top_y, {16, 12, 8, 255});
+        ui_fill(r, x, top_y, 2, 2, {152, 112, 48, 160});
     }
 
-    // Sunlit green rice-paddy meadow
+    // Lower deck gradient
     for (int y = 188; y < kScreenH; y += 2) {
         const float t = static_cast<float>(y - 188) / static_cast<float>(kScreenH - 188);
-        ui_fill(r, 0, y, kScreenW, 2, lerp_col({104, 172, 92, 255}, {48, 108, 64, 255}, t));
+        ui_fill(r, 0, y, kScreenW, 2, lerp_col({22, 16, 10, 255}, {8, 6, 4, 255}, t));
     }
 
-    // Gentle sunlit terrace lines
+    // Subtle atmospheric horizon lines
     for (int i = 0; i < 4; ++i) {
-        ui_fill(r, 0, 200 + i * 16, kScreenW, 1, {156, 212, 134, static_cast<std::uint8_t>(92 - i * 14)});
+        ui_fill(r, 0, 200 + i * 16, kScreenW, 1, {218, 174, 84, 68});
     }
 
-    // Soft swaying grass blades
-    for (int x = 6; x < kScreenW; x += 14) {
-        const float sway = std::sin(elapsed * 2.0f + static_cast<float>(x) * 0.13f) * (is_playing ? 2.6f : 1.4f);
-        const int h = 10 + (x * 7) % 10;
-        const int by = kScreenH - 22;
-        SDL_SetRenderDrawColor(r, 64, 134, 72, 185);
-        SDL_RenderDrawLine(r, x, by, x + static_cast<int>(sway), by - h);
-        SDL_SetRenderDrawColor(r, 136, 206, 114, 170);
-        SDL_RenderDrawLine(r, x + 1, by, x + 1 + static_cast<int>(sway), by - h + 2);
-    }
-
-    // Floating sunlit motes / piano sparkles
+    // Floating themed motes
     const int mote_count = is_playing ? 22 : 12;
     for (int i = 0; i < mote_count; ++i) {
-        const float px = std::fmod(static_cast<float>(i * 73 + 19) + elapsed * (3.8f + (i % 4) * 1.8f),
+        const float px = std::fmod(static_cast<float>(i * 73 + 19) + elapsed * (3.6f + (i % 4) * 1.6f),
                                    static_cast<float>(kScreenW));
-        const float py = 58.f + static_cast<float>((i * 41) % 168) +
+        const float py = 46.f + static_cast<float>((i * 41) % 176) +
                          std::sin(elapsed * (1.2f + (i % 3) * 0.4f) + i) * 7.f;
-        const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(elapsed * 2.5f + i * 1.1f));
+        const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(elapsed * 2.4f + i * 1.1f));
         ui_fill_circle(r, static_cast<int>(px), static_cast<int>(py), (i % 4 == 0) ? 2 : 1,
-                       {255, 255, 232, static_cast<std::uint8_t>(pulse * (is_playing ? 215.f : 140.f))});
+                       {252, 228, 166, static_cast<std::uint8_t>(pulse * (is_playing ? 210.f : 135.f))});
     }
 }
 
@@ -258,18 +239,18 @@ void draw_transport_bar(SDL_Renderer *r, int dx, int dy, int dw, bool is_playing
     if (is_playing) {
         const float p = std::max(0.0f, std::min(1.0f, progress));
         const int fill_w = std::max(8, static_cast<int>(p * (bar_w - 2)));
-        ui_fill_round_rect(r, bar_x + 1, py + 1, fill_w, 3, 1, {68, 198, 152, 255});
+        ui_fill_round_rect(r, bar_x + 1, py + 1, fill_w, 3, 1, {218, 168, 72, 255});
         ui_fill_circle(r, bar_x + fill_w, py + 2, 4, {255, 255, 255, 250});
         ui_fill_circle(r, bar_x + fill_w, py + 2, 2, {62, 178, 138, 255});
     }
 
     const int by = py + 11;
     auto btn = [&](int x, int w, const char *lbl, bool accent_on) {
-        const Col bg = accent_on ? Col{74, 188, 146, 246} : Col{246, 250, 255, 242};
-        const Col out = accent_on ? Col{42, 132, 100, 235} : Col{132, 162, 176, 220};
+        const Col bg = accent_on ? Col{218, 168, 72, 255} : Col{30, 22, 15, 242};
+        const Col out = accent_on ? Col{218, 174, 84, 220} : Col{192, 148, 72, 218};
         ui_fill_round_rect(r, x, by, w, 20, 9, bg);
         ui_stroke_round_rect(r, x, by, w, 20, 9, out);
-        st.draw_center(x + w / 2, by + 3, lbl, accent_on ? Col{255, 255, 255, 255} : Col{48, 72, 82, 255}, 10,
+        st.draw_center(x + w / 2, by + 3, lbl, accent_on ? Col{255, 255, 255, 255} : Col{252, 242, 220, 255}, 10,
                        FontKind::Body);
     };
 
@@ -283,19 +264,19 @@ void draw_playlist(SDL_Renderer *r, int px, int py, int pw, int ph,
                    const std::vector<const MuseumEntry *> &items, MusicPlayerState &state,
                    const std::string &playing_name, const Museum &museum, float anim_t) {
     SoftText &st = soft_text();
-    ui_draw_double_card(r, px, py, pw, ph, 12, {252, 253, 255, 220}, {108, 152, 148, 215},
-                        {178, 208, 202, 125}, {20, 48, 44, 52});
+    ui_draw_double_card(r, px, py, pw, ph, 12, {22, 17, 12, 240}, {218, 174, 84, 220},
+                        {152, 114, 52, 118}, {4, 4, 8, 130});
 
     char hdr[48];
     if (items.empty()) std::snprintf(hdr, sizeof hdr, "%s (0)", state.filter_label());
     else std::snprintf(hdr, sizeof hdr, "%s  %d / %zu", state.filter_label(), state.sel + 1, items.size());
-    st.draw(px + 12, py + 7, hdr, {36, 78, 78, 255}, 10, FontKind::Body);
+    st.draw(px + 12, py + 7, hdr, {248, 222, 158, 255}, 10, FontKind::Body);
 
     char counts[32];
     std::snprintf(counts, sizeof counts, "%zuB · %zuS", museum.bgm_count(), museum.se_count());
     const int cw = st.measure_width(counts, 10, FontKind::Body);
-    st.draw(px + pw - cw - 12, py + 7, counts, {88, 128, 124, 255}, 10, FontKind::Body);
-    ui_draw_lace_divider(r, px + 10, py + 24, pw - 20, {164, 198, 194, 185}, {112, 162, 156, 200});
+    st.draw(px + pw - cw - 12, py + 7, counts, {214, 186, 132, 255}, 10, FontKind::Body);
+    ui_draw_lace_divider(r, px + 10, py + 24, pw - 20, {162, 124, 58, 185}, {218, 174, 84, 205});
 
     if (items.empty()) {
         st.draw_center(px + pw / 2, py + 72, "No .ogg tracks found", {72, 108, 104, 255}, 11, FontKind::Body);
@@ -315,15 +296,15 @@ void draw_playlist(SDL_Renderer *r, int px, int py, int pw, int ph,
         const int ry = py + 30 + row * 21;
 
         if (is_sel) {
-            ui_fill_round_rect(r, px + 8, ry - 1, pw - 22, 19, 8, {72, 178, 136, 218});
+            ui_fill_round_rect(r, px + 8, ry - 1, pw - 22, 19, 8, {126, 82, 28, 238});
         } else if (is_now) {
-            ui_fill_round_rect(r, px + 8, ry - 1, pw - 22, 19, 8, {198, 238, 220, 180});
+            ui_fill_round_rect(r, px + 8, ry - 1, pw - 22, 19, 8, {62, 40, 16, 218});
         }
 
         const char *tag = item.is_se ? "SE" : "BGM";
-        const Col tag_col = is_sel ? Col{246, 255, 250, 255}
-                                   : (item.is_se ? Col{178, 124, 52, 255} : Col{48, 126, 152, 255});
-        const Col name_col = is_sel ? Col{255, 255, 255, 255} : Col{32, 58, 62, 255};
+        const Col tag_col = is_sel ? Col{255, 255, 255, 255}
+                                   : (item.is_se ? Col{182, 226, 188, 255} : Col{242, 198, 108, 255});
+        const Col name_col = is_sel ? Col{255, 255, 255, 255} : Col{252, 244, 224, 255};
         st.draw(px + 15, ry + 1, tag, tag_col, 9, FontKind::Body);
         st.draw(px + 42, ry + 1, trunc(item.name, 16), name_col, 11, FontKind::Body);
 
@@ -606,22 +587,22 @@ void render_music_player_2000s(SDL_Renderer *r, const Museum &museum, const VnEn
     draw_landscape(r, elapsed, is_playing, sora_sky);
 
     // Header
-    st.draw_shadow(20, 8, "Music & SFX", {255, 255, 255, 255}, {32, 78, 128, 165}, 19, FontKind::Title);
+    st.draw_shadow(20, 8, "Music & SFX", {255, 255, 255, 255}, {52, 34, 14, 195}, 19, FontKind::Title);
     st.draw_shadow(22, 31, "Bible Black Soundtrack Player", {250, 238, 212, 255}, {44, 28, 12, 175}, 11, FontKind::Body);
 
     // Soft top-right rounded status pill
-    const char *badge_lbl = is_playing ? "Now Playing" : "2000s Deck";
-    ui_fill_round_rect(r, 348, 15, 114, 20, 10, {252, 254, 255, 218});
-    ui_stroke_round_rect(r, 348, 15, 114, 20, 10, {96, 152, 148, 210});
-    ui_draw_diamond(r, 360, 25, 3, is_playing ? Col{52, 166, 122, 255} : Col{112, 146, 152, 220});
-    st.draw(368, 18, badge_lbl, is_playing ? Col{38, 138, 100, 255} : Col{58, 96, 108, 255}, 10, FontKind::Body);
+    const char *badge_lbl = is_playing ? "Now Playing" : "Obsidian Deck";
+    ui_fill_round_rect(r, 344, 15, 118, 20, 10, {26, 19, 13, 228});
+    ui_stroke_round_rect(r, 344, 15, 118, 20, 10, {218, 174, 84, 215});
+    ui_draw_diamond(r, 356, 25, 3, is_playing ? Col{238, 192, 98, 255} : Col{184, 156, 108, 220});
+    st.draw(364, 18, badge_lbl, is_playing ? Col{254, 232, 178, 255} : Col{226, 204, 166, 255}, 10, FontKind::Body);
 
-    // Left: Pearl-silver rounded 2000s Piano Player deck
+    // Left: Themed Audio Player deck
     constexpr int dx = 18, dy = 52, dw = 242, dh = 188;
-    ui_draw_double_card(r, dx, dy, dw, dh, 12, {244, 249, 252, 236}, {108, 142, 152, 215},
-                        {255, 255, 255, 215}, {22, 52, 48, 72});
-    st.draw(dx + 12, dy + 8, "Luminous Sound", {72, 108, 118, 255}, 10, FontKind::Title);
-    st.draw(dx + dw - 34, dy + 9, "OGG", {54, 146, 118, 255}, 9, FontKind::Body);
+    ui_draw_double_card(r, dx, dy, dw, dh, 12, {22, 17, 12, 240}, {218, 174, 84, 220},
+                        {152, 114, 52, 118}, {4, 4, 8, 140});
+    st.draw(dx + 12, dy + 8, "Luminous Sound", {246, 212, 134, 255}, 10, FontKind::Title);
+    st.draw(dx + dw - 34, dy + 9, "OGG", {166, 226, 186, 255}, 9, FontKind::Body);
 
     const auto items = state.filtered_items(museum);
     if (!items.empty()) {
@@ -646,9 +627,9 @@ void render_music_player_2000s(SDL_Renderer *r, const Museum &museum, const VnEn
         st.draw_center(kScreenW / 2, 18, toast_msg, {255, 255, 255, 255}, 10, FontKind::Body);
     }
 
-    // Bottom translucent forest-glass footer bar
-    ui_fill(r, 0, kScreenH - 22, kScreenW, 22, {20, 48, 42, 228});
-    ui_fill(r, 0, kScreenH - 22, kScreenW, 1, {136, 206, 164, 175});
+    // Bottom themed footer bar
+    ui_fill(r, 0, kScreenH - 22, kScreenW, 22, {16, 12, 8, 238});
+    ui_fill(r, 0, kScreenH - 22, kScreenW, 1, {218, 174, 84, 185});
     ui_draw_prompt_bar_center(r, kScreenW / 2, kScreenH - 11, {
         {ButtonIcon::Cross, "Play"},
         {ButtonIcon::Square, "Stop"},
@@ -656,7 +637,7 @@ void render_music_player_2000s(SDL_Renderer *r, const Museum &museum, const VnEn
         {ButtonIcon::Start, "Save WAV"},
         {ButtonIcon::LR, "Room"},
         {ButtonIcon::Circle, "Back"},
-    }, {244, 252, 248, 255}, 9, 8);
+    }, {252, 242, 222, 255}, 9, 8);
 }
 
 }  // namespace lr

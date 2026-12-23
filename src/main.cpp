@@ -44,7 +44,7 @@ namespace {
 
 constexpr int kScreenW = 480;
 constexpr int kScreenH = 272;
-constexpr const char *kVersion = "0.1.2";
+constexpr const char *kVersion = "0.1.3";
 
 // Lightweight crash log + unclean-exit breadcrumb (works on PSP, Linux & Windows).
 // Keeps crash.log at <data_dir>/crash.log and tracks last state in <data_dir>/last_session.txt.
@@ -2420,7 +2420,7 @@ int main(int argc, char **argv) {
                 lr::ui_draw_diamond(renderer, 400, 112, 3, {244, 202, 112, 235});
                 lr::ui_draw_ribbon_bow(renderer, 417, 146, {228, 174, 84, 230}, {252, 242, 216, 255});
             }
-            st.draw_center(417, 178, t.light_ui ? "Summer" : "Gold", t.muted, 9, lr::FontKind::Body);
+            st.draw_center(417, 178, (theme_id == lr::ThemeId::SoraSky8Bit) ? "Ritual" : "Gold", t.muted, 9, lr::FontKind::Body);
 
             lr::ui_draw_double_card(renderer, 24, 210, 434, 30, 10, t.panel_bg, t.btn_border_idle, t.panel_inner,
                                     t.panel_shadow);

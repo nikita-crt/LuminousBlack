@@ -61,39 +61,39 @@ const UiTheme kTwilightLaceTheme{
 
 const UiTheme kSoraSummerTheme{
     ThemeId::SoraSky8Bit,
-    "Sora Summer",
-    "Sky, ivory & lace",
-    true,
-    {52, 102, 192, 255},   // serene cobalt sky
-    {236, 244, 255, 255},  // luminous pearl horizon
+    "Crimson Ritual",
+    "Obsidian & dark blood",
+    false,
+    {22, 6, 8, 255},
+    {62, 14, 18, 255},
     {255, 255, 255, 255},
-    {36, 72, 152, 175},
-    {26, 32, 52, 255},     // crisp ink-charcoal (high contrast on PSP LCD)
-    {58, 72, 110, 255},    // crisp slate blue
-    {54, 104, 196, 255},   // clear summer cerulean
-    {112, 100, 194, 255},  // hydrangea periwinkle
-    {184, 118, 44, 255},   // warm sunlight amber
-    {38, 136, 106, 255},   // crisp sage-mint
-    {182, 54, 84, 255},    // crisp rose-crimson alert
-    {255, 242, 246, 244},
-    {252, 253, 255, 244},  // frosted lolita ivory glass
-    {146, 178, 232, 145},  // delicate lace hairline inner border
-    {36, 68, 140, 62},
-    {252, 253, 255, 244},
-    {58, 108, 198, 246},   // crisp selected ribbon blue
-    {52, 58, 82, 185},     // delicate black-ribbon accent stripe
-    {140, 172, 226, 195},
-    {214, 228, 250, 240},
-    {166, 192, 234, 155},
-    {112, 150, 218, 205},
-    {228, 238, 254, 235},
-    {36, 68, 138, 214},
-    {246, 250, 255, 255},
-    {204, 226, 255, 255},
-    {252, 252, 255, 236},
-    {106, 148, 222, 210},
-    {54, 60, 86, 230},     // subtle dark ribbon bow
-    {255, 255, 255, 255},  // pearl center jewel
+    {98, 22, 28, 255},
+    {252, 238, 236, 255},
+    {226, 178, 174, 255},
+    {216, 56, 68, 255},
+    {226, 174, 78, 255},
+    {184, 128, 48, 255},
+    {46, 152, 114, 255},
+    {206, 58, 78, 255},
+    {26, 8, 10, 244},
+    {26, 8, 10, 244},
+    {188, 48, 58, 138},
+    {16, 14, 24, 96},
+    {26, 8, 10, 244},
+    {138, 26, 36, 246},
+    {216, 56, 68, 255},
+    {188, 48, 58, 138},
+    {52, 12, 16, 255},
+    {188, 48, 58, 138},
+    {216, 56, 68, 255},
+    {52, 12, 16, 255},
+    {98, 22, 28, 255},
+    {252, 252, 255, 255},
+    {216, 56, 68, 255},
+    {26, 8, 10, 244},
+    {216, 56, 68, 255},
+    {216, 56, 68, 255},
+    {255, 255, 255, 255},
 };
 
 void draw_soft_cloud(SDL_Renderer *r, int cx, int cy, int scale, float alpha_mul) {
@@ -111,46 +111,22 @@ void draw_soft_cloud(SDL_Renderer *r, int cx, int cy, int scale, float alpha_mul
 }
 
 void draw_sora_summer_sky(SDL_Renderer *r, float time, bool animate) {
-    // Silky-smooth vertical summer sky gradient: cobalt -> cerulean -> luminous pearl
+    const UiTheme &th = kSoraSummerTheme;
     for (int y = 0; y < kScreenH; y += 2) {
         const float t = static_cast<float>(y) / static_cast<float>(kScreenH);
-        const UiColor c = (t < 0.55f) ? lerp_c({52, 102, 192, 255}, {122, 174, 240, 255}, t / 0.55f)
-                                      : lerp_c({122, 174, 240, 255}, {236, 244, 255, 255}, (t - 0.55f) / 0.45f);
-        ui_fill(r, 0, y, kScreenW, 2, c);
+        ui_fill(r, 0, y, kScreenW, 2, lerp_c(th.bg_top, th.bg_bottom, t));
     }
-
-    // Soft hazy summer sun glow near upper-right
-    ui_fill_circle(r, 396, 48, 56, {255, 252, 240, 26});
-    ui_fill_circle(r, 396, 48, 38, {255, 253, 245, 42});
-    ui_fill_circle(r, 396, 48, 22, {255, 255, 252, 68});
-
+    ui_fill_circle(r, 404, 52, 60, {216, 56, 68, 26});
+    ui_fill_circle(r, 404, 52, 28, {216, 56, 68, 40});
     if (!animate) return;
-
-    // Gentle drifting wispy clouds
-    const float d1 = std::fmod(time * 4.2f, 640.f);
-    const float d2 = std::fmod(time * 2.6f + 270.f, 640.f);
-    const float d3 = std::fmod(time * 1.9f + 460.f, 640.f);
-    draw_soft_cloud(r, static_cast<int>(d3) - 80, 66, 22, 0.72f);
-    draw_soft_cloud(r, static_cast<int>(d1) - 80, 146, 28, 0.85f);
-    draw_soft_cloud(r, static_cast<int>(d2) - 80, 214, 34, 0.90f);
-
-    // Delicate diagonal summer breeze lines
-    for (int i = 0; i < 6; ++i) {
-        const float wx = std::fmod(static_cast<float>(i * 96) + time * 7.f, 560.f) - 40.f;
-        const int wy = 36 + i * 28;
-        SDL_SetRenderDrawColor(r, 255, 255, 255, 58);
-        SDL_RenderDrawLine(r, static_cast<int>(wx), wy + 18, static_cast<int>(wx) + 74, wy);
-    }
-
-    // Soft floating translucent light motes / petals
     for (int i = 0; i < 16; ++i) {
-        const float px = std::fmod(static_cast<float>(i * 67 + 19) + time * (3.5f + (i % 3) * 1.5f),
+        const float px = std::fmod(static_cast<float>(i * 67 + 19) + time * (3.2f + (i % 3) * 1.4f),
                                    static_cast<float>(kScreenW));
         const float py = std::fmod(static_cast<float>(i * 43 + 12) + std::sin(time * 1.2f + i) * 10.f,
                                    static_cast<float>(kScreenH - 28));
-        const float pulse = 0.4f + 0.6f * (0.5f + 0.5f * std::sin(time * 2.1f + i * 1.3f));
+        const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(time * 2.1f + i * 1.3f));
         ui_fill_circle(r, static_cast<int>(px), static_cast<int>(py), (i % 3 == 0) ? 2 : 1,
-                       {255, 255, 255, static_cast<std::uint8_t>(pulse * 185.f)});
+                       {216, 56, 68, static_cast<std::uint8_t>(pulse * 145.f)});
     }
 }
 
@@ -210,7 +186,7 @@ const char *box_size_name(BoxSizeId id) {
 }
 
 const char *box_style_name(BoxStyleId id) {
-    return (id == BoxStyleId::Original) ? "Original PC" : "Luminous";
+    return (id == BoxStyleId::Original) ? "PC Original" : "Luminous";
 }
 
 BoxStyleId step_box_style(BoxStyleId current, int delta) {
