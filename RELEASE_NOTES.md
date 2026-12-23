@@ -1,5 +1,13 @@
 # Luminous Black Release Notes
 
+## v0.1.1
+
+### Changed
+
+- **Logo & XMB art:** replaced the occult seal with the signature **Luminous Series bunny in pitch black** across `docs/assets/luminous-black.png`, `assets/logo_120.png`, `src/logo_data.h`, `assets/PIC1.PNG`, and `assets/ICON0.PNG` (plus Windows `.ico` and Linux AppImage icon).
+
+---
+
 ## v0.1.0
 
 First public release of **Luminous Black** — bring your legal PC copy of *Bible Black* (ActiveSoft `A98SYS`) to **PSP**, **PPSSPP**, **Windows**, and **Linux** with zero copyrighted assets included.

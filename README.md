@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/luminous-black.png" width="160" alt="Luminous Black logo — obsidian gold occult bunny">
+  <img src="docs/assets/luminous-black.png" width="160" alt="Luminous Black logo — pitch-black bunny">
 
   # Luminous Black
 
