@@ -1,0 +1,22 @@
+# Luminous Black Release Notes
+
+## v0.1.0
+
+First public release of **Luminous Black** — bring your legal PC copy of *Bible Black* (ActiveSoft `A98SYS`) to **PSP**, **PPSSPP**, **Windows**, and **Linux** with zero copyrighted assets included.
+
+### Added
+
+- **Pure-Python ActiveSoft A98SYS converter pipeline (`a98_extract.py`, `edt_decode.py`, `hgo_compile.py`, `build_black_data.py`):**
+  - Parses `A98SYS.PAK`, `A98FAST.PAK`, `STREAM.PAK`, `VOICE.PAK`, and `VOICE2.PAK` cleanly and builds a **`~174 MB`** PSP/PC pack (zero Mono).
+  - Compiles all **11 story scenarios (`bb01`..`bb11`)** (**`16,900` lines**, **`86` choices**, `54` 2-option `OP_IF`/`OP_JUMP` branches), **613** `480×272` BG/CG PNGs, **20 BGM + 20 SFX** `.ogg`, and **7,564** voices packed in `voice.pak` (`LRPK v1`, `121.9 MB`, `7,614` voiced cues).
+  - Uses bundled **`imageio-ffmpeg`** automatically when system `ffmpeg` is absent.
+- **Obsidian Gold aesthetic & unified *Luminous Series* XMB art:**
+  - Deep charcoal, smoked bronze, and antique-gold UI, matching text box, choice cards, `Log` pill, `PIC1.PNG` (`480×272`), and `ICON0.PNG` (`144×80`).
+  - Route Flowchart covering `bb01`..`bb11` and updated Digital Museum rooms.
+- **GUI installers for Windows & Linux:**
+  - **`LuminousBlack-Windows-and-PSP.zip`**: `LuminousBlackSetup.exe`, `LuminousBlack.exe` PC player, PSP `EBOOT.PBP`, and bundled `ffmpeg`.
+  - **`LuminousBlackSetup-x86_64.AppImage`**: self-contained Linux GUI installer + PC player **+ bundled `EBOOT.PBP` & `ffmpeg`**.
+  - Hardened `resolve_install_target()` so a drive labeled `PSP` is never mistaken for the inner `PSP/GAME/` directory.
+- **Engine stability:**
+  - Includes exact save/load dialogue & flag restoration (`SAVE_LOAD=1`).
+  - Verified full 11-scenario headless QA: `11/11` scenarios, `31,190` steps, `79` choices hit, `0` crashes, `SAVE_LOAD=1`.
