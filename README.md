@@ -1,61 +1,78 @@
 <div align="center">
-  <img src="docs/assets/luminous-black.png" width="160" alt="Luminous Black logo — pitch-black bunny">
 
-  # Luminous Black
+<img src="docs/assets/luminous-black.png" alt="Luminous Black logo" width="160">
 
-  **Bring your legal PC copy of *Bible Black* to PlayStation Portable (PSP), PPSSPP, Windows, and Linux.**
+# Luminous Black
 
-  Built on the **Luminous Series** C++/SDL2 visual novel runtime — **100% pure Python ActiveSoft A98SYS (`.PAK`/`.EDT`/`.ED8`/`.HGO`) converter** with bundled `ffmpeg`, zero Mono, zero copyrighted game assets included.
+Bring your legal PC copy of **Bible Black** (ActiveSoft `A98SYS`) to **PSP**, **PPSSPP**, **Windows**, and **Linux**.
+
+![Platform](https://img.shields.io/badge/platform-PSP%20%7C%20PPSSPP%20%7C%20Windows%20%7C%20Linux-informational)
+![Engine](https://img.shields.io/badge/engine-C%2B%2B17%20%2F%20SDL2-00599C)
+![Version](https://img.shields.io/badge/version-v0.1.3-blue)
+![Assets](https://img.shields.io/badge/game%20files-not%20included-green)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 </div>
+
+> [!CAUTION]
+> **18+ / NSFW & Occult Content Warning**
+>
+> *Bible Black* is an adult visual novel (**18+ / NSFW**) containing sexually explicit scenes, **violence, occult/ritual themes, and mature horror elements**.
+>
+> This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy to build and run it.
 
 ---
 
 ## Screenshots
 
-| Opening Scene (*Obsidian Gold*) | Branching Choice |
-| :---: | :---: |
-| ![Gameplay](docs/screenshots/gameplay-bb01.png) | ![Choice](docs/screenshots/gameplay-bb01-choice.png) |
+<p align="center">
+  <img src="docs/screenshots/gameplay-bb01.png" width="48%" alt="Gameplay — Obsidian Gold">
+  <img src="docs/screenshots/gameplay-bb01-choice.png" width="48%" alt="Branching Choice">
+</p>
 
 ---
 
-## What is this?
+## Features & Specs
 
-The PC release of *Bible Black* runs on **ActiveSoft A98SYS** (`.PAK` archives holding `.HGO` bytecode scripts, `.EDT`/`.ED8` images, and `.WAV` audio/voices). **Luminous Black** converts your local PC copy (`BBLACK/`) into a compact **`~174 MB`** PSP/PC-ready pack:
+- **11 story scenarios (`bb01`..`bb11`)** compiled from `01.HGO`..`11.HGO` (`16,900` lines, `86` choices)
+- **613 backgrounds & CGs** decoded from `.EDT`/`.ED8` (`480×272`)
+- **20 BGM & 20 SFX** + **7,564 voice lines** packed in `voice.pak` (`LRPK v1`, `121.9 MB`; `~174 MB` total pack)
+- **Themes:** *Obsidian Gold* & *Crimson Ritual* · **Obsidian Deck** Music Player · **PC Original** ActiveSoft charcoal/gold text box
+- **36 save slots**, exact choice/flag save/load, backlog w/ voice replay, auto/skip/rollback, flowchart & Digital Museum
 
-- **11 story scenarios (`bb01`..`bb11`)** compiled directly from `01.HGO`..`11.HGO` (**`16,900` lines**, **`86` choices** with `54` 2-option `OP_IF`/`OP_JUMP` branches)
-- **613 backgrounds & Event CGs** decoded from `.EDT` / `.ED8` (resized cleanly to `480×272`, plus `black.png` & `white.png`)
-- **20 BGM & 20 SFX tracks** converted from `STREAM.PAK` and `A98SYS.PAK` to Ogg Vorbis (`264` BGM cues, `113` SFX cues)
-- **7,564 voice lines** transcoded from `VOICE.PAK` + `VOICE2.PAK` → single fast `voice.pak` (`LRPK v1`, mono 22050 Hz Ogg Vorbis, `121.9 MB`), powering **`7,614` voiced dialogue cues**
-- **Obsidian Gold** charcoal & antique-gold aesthetic with matching **Luminous Series** `PIC1.PNG` & `ICON0.PNG`
-- Full engine features: **36 save slots** (exact flag & line restoration), backlog with voice replay, auto-mode, skip mode, CG gallery & wallpaper export, soundtrack player & WAV export, control remapping, and crash logging.
+- **Converter:** Pure Python + bundled `imageio-ffmpeg` (zero Mono)
+- **Right-aligned XMB art:** `PIC1.PNG` (`480×272`) keeps the left side clear so the PSP XMB game icon never covers the title or logo.
 
-## Quick Setup (GUI Installer)
+## Quick Setup
 
-Download the latest release from [GitHub Releases](https://github.com/nikita-crt/LuminousBlack/releases):
+Download the latest release from **[GitHub Releases](https://github.com/nikita-crt/LuminousBlack/releases/latest)**:
 
-- **Windows:** extract `LuminousBlack-Windows-and-PSP.zip` and run **`LuminousBlackSetup.exe`** (`LuminousBlack.exe`, `EBOOT.PBP`, and `ffmpeg` via `imageio-ffmpeg` included!).
-- **Linux:** download **`LuminousBlackSetup-x86_64.AppImage`**, mark it executable (`chmod +x LuminousBlackSetup-x86_64.AppImage`), and launch it. **Bundles `EBOOT.PBP` and `ffmpeg` inside** and auto-installs both `data/` and `EBOOT.PBP`!
-- **PSP / PPSSPP:** select your **Bible Black** PC folder (containing `BBLACK/`), click **Detect PSP** (auto-targets `PSP/GAME/LuminousBlack`), and click **Convert & Prepare**.
+- **Windows:** extract `LuminousBlack-Windows-and-PSP.zip` and run **`LuminousBlackSetup.exe`** (includes PC player + `EBOOT.PBP`).
+- **Linux:** download **`LuminousBlackSetup-x86_64.AppImage`**, run `chmod +x LuminousBlackSetup-x86_64.AppImage`, and launch it (bundles **`EBOOT.PBP`** inside!).
+- **Update existing PSP install in one click:** use **[Luminous Hub](https://github.com/nikita-crt/LuminousHub/releases/latest)**.
 
-## Building from Source
-
-```bash
-mkdir -p build
-g++ -std=c++17 -O2 -Wall -Wextra -Isrc \
-  src/main.cpp src/museum.cpp src/music_player.cpp src/pak_archive.cpp \
-  src/soft_ui.cpp src/theme.cpp src/vn_engine.cpp \
-  $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_image SDL2_mixer vorbisfile vorbis ogg) \
-  -lz -pthread -lm -o build/LuminousBlack
-```
-
-### Converting Your Legal Copy (CLI)
+### CLI Conversion
 
 ```bash
-python3 tools/build_black_data.py \
-  --game-dir "/path/to/BibleBlack/BBLACK" \
-  --work "/path/to/work_dir"
+python3 tools/build_black_data.py --game-dir "/path/to/BibleBlack/BBLACK" --work "/path/to/work_dir"
 ```
 
-## License
+---
 
-MIT License (`LICENSE`). Zero copyrighted game assets are included, bundled, or uploaded.
+## Luminous Series
+
+| Project | Target | Themes | Latest |
+| --- | --- | --- | --- |
+| **[Luminous Rabbit](https://github.com/nikita-crt/LuminousRabbit)** | *Yosuga no Sora* (KiriKiri 2) | Sora Summer / Twilight Haruka | `v1.9.13` |
+| **[Luminous Rabbits](https://github.com/nikita-crt/LuminousRabbits)** | *Haruka na Sora* (Entis GLS) | Sora Summer / Twilight Haruka | `v0.1.7` |
+| **[Luminous Song](https://github.com/nikita-crt/LuminousSong)** | *Saya no Uta* (Nitroplus NPA) | Crimson Song / Saya Mist | `v0.1.6` |
+| **[Luminous Milk](https://github.com/nikita-crt/LuminousMilk)** | *Milk inside a bag of milk* (Ren'Py) | Milk Void / Milk Static | `v0.1.5` |
+| **[Luminous Prohibited](https://github.com/nikita-crt/LuminousProhibited)** | *euphoria* (YU-RIS v474) | Prohibited Slate / Clinical White | `v0.1.3` |
+| **[Luminous Black](https://github.com/nikita-crt/LuminousBlack)** | *Bible Black* (ActiveSoft A98) | Obsidian Gold / Crimson Ritual | `v0.1.3` |
+| **[Luminous Hub](https://github.com/nikita-crt/LuminousHub)** | All-in-one PSP `EBOOT.PBP` Updater | Detects PSP & updates all 6 | `v0.1.0` |
+
+---
+
+## License & Credits
+
+MIT License (`LICENSE`). *Bible Black* is © ActiveSoft. MIT-licensed fan engine/preservation project.
