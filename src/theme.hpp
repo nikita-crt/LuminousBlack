@@ -83,7 +83,7 @@ enum class BoxSizeId {
 
 enum class BoxStyleId {
     Luminous = 0,  // Soft lace/bow card matching the active theme
-    Original = 1,  // Original Yosuga no Sora PC frosted sky-blue strip + outlined white text
+    Original = 1,  // Classic PC frosted sky-blue strip + outlined white text
     Count = 2,
 };
 
@@ -101,7 +101,7 @@ struct TextBoxPrefs {
     BoxSizeId size{BoxSizeId::Normal};
     BoxStyleId style{BoxStyleId::Luminous};
 
-    // Original Yosuga no Sora config options
+    // Classic VN config options
     bool screen_effects{true}; // enables BG crossfades, sprite fade-ins, and @Flash
     int effects_speed{3};      // 1 (slow) .. 5 (fast), default 3 (1.0x)
     int text_speed{4};         // 1 (slow) .. 5 (instant), default 4 (fast)

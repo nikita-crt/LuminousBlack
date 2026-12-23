@@ -3,7 +3,7 @@
 // Features:
 //   - Smooth BG/CG crossfades, sprite fade-ins, @Move/@Leave, @MoveCamera, @Flash, @Tone
 //   - Independent volume mixer (Master / BGM / SFX / Voice)
-//   - Optional voice.xp3 playback (data/voice/<id>.ogg) + ambient @PlayEnvSe loop
+//   - Optional voice.pak playback (LRPK v1 Ogg Vorbis) + ambient @PlayEnvSe loop
 //   - Real @if/@elsif/@else branching + @AddSelect/@StartSelect choice menu
 //   - 36 manual save slots + auto-save + Quick Save / Quick Load (with thumbnails & playtime)
 //   - Skip mode (fast-forward / skip read-only), Auto Mode, Rollback (30 steps)
