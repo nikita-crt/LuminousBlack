@@ -27,23 +27,23 @@ const UiTheme kTwilightLaceTheme{
     "Obsidian Gold",
     "Charcoal, amber & antique gold",
     false,
-    {14, 11, 9, 255},      // deep obsidian charcoal
-    {40, 28, 17, 255},     // warm smoked bronze-umber horizon
-    {252, 244, 224, 255},  // luminous bone-parchment title
+    {14, 11, 9, 255},     // deep obsidian charcoal
+    {40, 28, 17, 255},    // warm smoked bronze-umber horizon
+    {252, 244, 224, 255}, // luminous bone-parchment title
     {10, 7, 5, 210},
-    {250, 242, 226, 255},  // crisp ivory-parchment text
-    {222, 198, 158, 255},  // clear antique sandstone (high contrast on PSP LCD)
-    {232, 184, 92, 255},   // vivid antique gold accent
-    {218, 134, 68, 255},   // warm ember amber
-    {246, 212, 128, 255},  // bright sunlit brass-gold
-    {158, 212, 178, 255},  // subtle verdigris mint (visited/ok indicator)
-    {238, 114, 72, 255},   // ember vermilion warning
+    {250, 242, 226, 255}, // crisp ivory-parchment text
+    {222, 198, 158, 255}, // clear antique sandstone (high contrast on PSP LCD)
+    {232, 184, 92, 255},  // vivid antique gold accent
+    {218, 134, 68, 255},  // warm ember amber
+    {246, 212, 128, 255}, // bright sunlit brass-gold
+    {158, 212, 178, 255}, // subtle verdigris mint (visited/ok indicator)
+    {238, 114, 72, 255},  // ember vermilion warning
     {58, 28, 14, 238},
-    {22, 17, 13, 244},     // dark obsidian smoked glass
-    {184, 142, 68, 118},   // delicate antique gold hairline inner border
+    {22, 17, 13, 244},   // dark obsidian smoked glass
+    {184, 142, 68, 118}, // delicate antique gold hairline inner border
     {6, 4, 3, 148},
     {28, 22, 17, 240},
-    {108, 72, 28, 248},    // burnished bronze-gold selected button
+    {108, 72, 28, 248}, // burnished bronze-gold selected button
     {224, 178, 92, 214},
     {142, 106, 50, 184},
     {66, 46, 24, 228},
@@ -53,47 +53,22 @@ const UiTheme kTwilightLaceTheme{
     {20, 15, 11, 226},
     {248, 236, 210, 255},
     {238, 196, 118, 255},
-    {26, 20, 15, 236},     // logo card obsidian backing
-    {218, 170, 82, 214},   // logo card antique gold border
-    {228, 174, 84, 232},   // antique gold ribbon bow
-    {252, 242, 216, 255},  // warm pearl center
+    {26, 20, 15, 236},    // logo card obsidian backing
+    {218, 170, 82, 214},  // logo card antique gold border
+    {228, 174, 84, 232},  // antique gold ribbon bow
+    {252, 242, 216, 255}, // warm pearl center
 };
 
 const UiTheme kSoraSummerTheme{
-    ThemeId::SoraSky8Bit,
-    "Crimson Ritual",
-    "Obsidian & dark blood",
-    false,
-    {22, 6, 8, 255},
-    {62, 14, 18, 255},
-    {255, 255, 255, 255},
-    {98, 22, 28, 255},
-    {252, 238, 236, 255},
-    {226, 178, 174, 255},
-    {216, 56, 68, 255},
-    {226, 174, 78, 255},
-    {184, 128, 48, 255},
-    {46, 152, 114, 255},
-    {206, 58, 78, 255},
-    {26, 8, 10, 244},
-    {26, 8, 10, 244},
-    {188, 48, 58, 138},
-    {16, 14, 24, 96},
-    {26, 8, 10, 244},
-    {138, 26, 36, 246},
-    {216, 56, 68, 255},
-    {188, 48, 58, 138},
-    {52, 12, 16, 255},
-    {188, 48, 58, 138},
-    {216, 56, 68, 255},
-    {52, 12, 16, 255},
-    {98, 22, 28, 255},
-    {252, 252, 255, 255},
-    {216, 56, 68, 255},
-    {26, 8, 10, 244},
-    {216, 56, 68, 255},
-    {216, 56, 68, 255},
-    {255, 255, 255, 255},
+    ThemeId::SoraSky8Bit, "Crimson Ritual",     "Obsidian & dark blood", false,
+    {22, 6, 8, 255},      {62, 14, 18, 255},    {255, 255, 255, 255},    {98, 22, 28, 255},
+    {252, 238, 236, 255}, {226, 178, 174, 255}, {216, 56, 68, 255},      {226, 174, 78, 255},
+    {184, 128, 48, 255},  {46, 152, 114, 255},  {206, 58, 78, 255},      {26, 8, 10, 244},
+    {26, 8, 10, 244},     {188, 48, 58, 138},   {16, 14, 24, 96},        {26, 8, 10, 244},
+    {138, 26, 36, 246},   {216, 56, 68, 255},   {188, 48, 58, 138},      {52, 12, 16, 255},
+    {188, 48, 58, 138},   {216, 56, 68, 255},   {52, 12, 16, 255},       {98, 22, 28, 255},
+    {252, 252, 255, 255}, {216, 56, 68, 255},   {26, 8, 10, 244},        {216, 56, 68, 255},
+    {216, 56, 68, 255},   {255, 255, 255, 255},
 };
 
 void draw_soft_cloud(SDL_Renderer *r, int cx, int cy, int scale, float alpha_mul) {
@@ -118,7 +93,8 @@ void draw_sora_summer_sky(SDL_Renderer *r, float time, bool animate) {
     }
     ui_fill_circle(r, 404, 52, 60, {216, 56, 68, 26});
     ui_fill_circle(r, 404, 52, 28, {216, 56, 68, 40});
-    if (!animate) return;
+    if (!animate)
+        return;
     for (int i = 0; i < 16; ++i) {
         const float px = std::fmod(static_cast<float>(i * 67 + 19) + time * (3.2f + (i % 3) * 1.4f),
                                    static_cast<float>(kScreenW));
@@ -130,8 +106,8 @@ void draw_sora_summer_sky(SDL_Renderer *r, float time, bool animate) {
     }
 }
 
-void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::vector<StarPoint> &stars, float time,
-                            bool animate) {
+void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::vector<StarPoint> &stars,
+                            float time, bool animate) {
     for (int y = 0; y < kScreenH; y += 2) {
         const float t = static_cast<float>(y) / static_cast<float>(kScreenH);
         ui_fill(r, 0, y, kScreenW, 2, lerp_c(theme.bg_top, theme.bg_bottom, t));
@@ -141,7 +117,8 @@ void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::ve
     ui_fill_circle(r, 404, 52, 38, {222, 158, 62, 34});
     ui_fill_circle(r, 404, 52, 16, {254, 232, 178, 76});
 
-    if (!animate) return;
+    if (!animate)
+        return;
     for (const StarPoint &s : stars) {
         const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(time * s.speed + s.phase));
         const std::uint8_t a = static_cast<std::uint8_t>(pulse * 185.f);
@@ -153,7 +130,7 @@ void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::ve
     }
 }
 
-}  // namespace
+} // namespace
 
 const UiTheme &get_theme(ThemeId id) {
     return (id == ThemeId::SoraSky8Bit) ? kSoraSummerTheme : kTwilightLaceTheme;
@@ -165,23 +142,35 @@ ThemeId next_theme(ThemeId id) {
 
 const char *box_color_name(BoxColorId id) {
     switch (id) {
-    case BoxColorId::ThemeAuto: return "Match Theme";
-    case BoxColorId::IvoryLace: return "Ivory Lace";
-    case BoxColorId::Midnight: return "Obsidian Gold";
-    case BoxColorId::SakuraRose: return "Sakura Rose";
-    case BoxColorId::Hydrangea: return "Hydrangea";
-    case BoxColorId::SkyGlass: return "Sky Glass";
-    case BoxColorId::BlackRibbon: return "Black Ribbon";
-    default: return "Match Theme";
+    case BoxColorId::ThemeAuto:
+        return "Match Theme";
+    case BoxColorId::IvoryLace:
+        return "Ivory Lace";
+    case BoxColorId::Midnight:
+        return "Obsidian Gold";
+    case BoxColorId::SakuraRose:
+        return "Sakura Rose";
+    case BoxColorId::Hydrangea:
+        return "Hydrangea";
+    case BoxColorId::SkyGlass:
+        return "Sky Glass";
+    case BoxColorId::BlackRibbon:
+        return "Black Ribbon";
+    default:
+        return "Match Theme";
     }
 }
 
 const char *box_size_name(BoxSizeId id) {
     switch (id) {
-    case BoxSizeId::Compact: return "Compact";
-    case BoxSizeId::Normal: return "Normal";
-    case BoxSizeId::Large: return "Large";
-    default: return "Normal";
+    case BoxSizeId::Compact:
+        return "Compact";
+    case BoxSizeId::Normal:
+        return "Normal";
+    case BoxSizeId::Large:
+        return "Large";
+    default:
+        return "Normal";
     }
 }
 
@@ -196,21 +185,30 @@ BoxStyleId step_box_style(BoxStyleId current, int delta) {
 
 const char *display_font_name(DisplayFontId id) {
     switch (id) {
-    case DisplayFontId::OpenSans: return "Open Sans";
-    case DisplayFontId::VeraSerif: return "Vera Serif";
-    case DisplayFontId::SoftLight: return "Soft Light";
-    case DisplayFontId::SoftItalic: return "Soft Italic";
-    default: return "Open Sans";
+    case DisplayFontId::OpenSans:
+        return "Open Sans";
+    case DisplayFontId::VeraSerif:
+        return "Vera Serif";
+    case DisplayFontId::SoftLight:
+        return "Soft Light";
+    case DisplayFontId::SoftItalic:
+        return "Soft Italic";
+    default:
+        return "Open Sans";
     }
 }
 
 FontKind display_font_kind(DisplayFontId id) {
     switch (id) {
-    case DisplayFontId::VeraSerif: return FontKind::Title;
-    case DisplayFontId::SoftLight: return FontKind::Light;
-    case DisplayFontId::SoftItalic: return FontKind::Italic;
+    case DisplayFontId::VeraSerif:
+        return FontKind::Title;
+    case DisplayFontId::SoftLight:
+        return FontKind::Light;
+    case DisplayFontId::SoftItalic:
+        return FontKind::Italic;
     case DisplayFontId::OpenSans:
-    default: return FontKind::Body;
+    default:
+        return FontKind::Body;
     }
 }
 
@@ -221,13 +219,13 @@ float effects_speed_mul(int level) {
 }
 
 float text_speed_cps(int level) {
-    static const float kCps[] = {18.f, 34.f, 58.f, 96.f, 0.f};  // 0 = instant
+    static const float kCps[] = {18.f, 34.f, 58.f, 96.f, 0.f}; // 0 = instant
     const int idx = std::max(0, std::min(4, level - 1));
     return kCps[idx];
 }
 
 float auto_mode_delay_sec(int level) {
-    static const float kSec[] = {0.f, 4.6f, 3.2f, 2.1f, 1.2f};  // 0 = off
+    static const float kSec[] = {0.f, 4.6f, 3.2f, 2.1f, 1.2f}; // 0 = off
     const int idx = std::max(0, std::min(4, level));
     return kSec[idx];
 }
@@ -239,29 +237,47 @@ DisplayFontId step_display_font(DisplayFontId current, int delta) {
 
 const char *psp_bind_name(PspBindId id) {
     switch (id) {
-    case PspBindId::Cross: return "Cross";
-    case PspBindId::Circle: return "Circle";
-    case PspBindId::Triangle: return "Triangle";
-    case PspBindId::Square: return "Square";
-    case PspBindId::LTrigger: return "L Trigger";
-    case PspBindId::RTrigger: return "R Trigger";
-    case PspBindId::Start: return "Start";
-    case PspBindId::Select: return "Select";
-    default: return "Cross (X)";
+    case PspBindId::Cross:
+        return "Cross";
+    case PspBindId::Circle:
+        return "Circle";
+    case PspBindId::Triangle:
+        return "Triangle";
+    case PspBindId::Square:
+        return "Square";
+    case PspBindId::LTrigger:
+        return "L Trigger";
+    case PspBindId::RTrigger:
+        return "R Trigger";
+    case PspBindId::Start:
+        return "Start";
+    case PspBindId::Select:
+        return "Select";
+    default:
+        return "Cross (X)";
     }
 }
 
 const char *psp_bind_short(PspBindId id) {
     switch (id) {
-    case PspBindId::Cross: return "X";
-    case PspBindId::Circle: return "O";
-    case PspBindId::Triangle: return "Triangle";
-    case PspBindId::Square: return "Square";
-    case PspBindId::LTrigger: return "L";
-    case PspBindId::RTrigger: return "R";
-    case PspBindId::Start: return "START";
-    case PspBindId::Select: return "SEL";
-    default: return "X";
+    case PspBindId::Cross:
+        return "X";
+    case PspBindId::Circle:
+        return "O";
+    case PspBindId::Triangle:
+        return "Triangle";
+    case PspBindId::Square:
+        return "Square";
+    case PspBindId::LTrigger:
+        return "L";
+    case PspBindId::RTrigger:
+        return "R";
+    case PspBindId::Start:
+        return "START";
+    case PspBindId::Select:
+        return "SEL";
+    default:
+        return "X";
     }
 }
 
@@ -286,11 +302,16 @@ void reset_controls_defaults(ControlsPrefs &ctrl) {
 
 const char *gui_font_scale_name(int scale) {
     switch (scale) {
-    case 0: return "Compact";
-    case 1: return "Clear (+1)";
-    case 2: return "Large (+2)";
-    case 3: return "XL (+3)";
-    default: return "Clear (+1)";
+    case 0:
+        return "Compact";
+    case 1:
+        return "Clear (+1)";
+    case 2:
+        return "Large (+2)";
+    case 3:
+        return "XL (+3)";
+    default:
+        return "Clear (+1)";
     }
 }
 
@@ -347,24 +368,28 @@ TextBoxPalette resolve_textbox_palette(const UiTheme &theme, const TextBoxPrefs 
                     {30, 22, 15, 255}, {244, 206, 128, 255}, {242, 198, 108, 255}, {228, 174, 84, 232}, true);
     case BoxColorId::SakuraRose:
         return make({255, 242, 247, 255}, {214, 126, 158, 228}, {240, 186, 206, 155}, {68, 38, 54, 255},
-                    {255, 248, 251, 255}, {172, 62, 98, 255}, {198, 82, 118, 255}, {192, 92, 124, 225}, false);
+                    {255, 248, 251, 255}, {172, 62, 98, 255}, {198, 82, 118, 255}, {192, 92, 124, 225},
+                    false);
     case BoxColorId::Hydrangea:
         return make({240, 238, 255, 255}, {126, 118, 210, 228}, {188, 182, 238, 155}, {44, 40, 74, 255},
-                    {248, 246, 255, 255}, {88, 76, 172, 255}, {112, 98, 202, 255}, {108, 96, 188, 225}, false);
+                    {248, 246, 255, 255}, {88, 76, 172, 255}, {112, 98, 202, 255}, {108, 96, 188, 225},
+                    false);
     case BoxColorId::SkyGlass:
         return make({64, 120, 204, 255}, {244, 250, 255, 232}, {198, 224, 255, 145}, {252, 254, 255, 255},
-                    {48, 98, 180, 255}, {255, 255, 255, 255}, {226, 242, 255, 255}, {255, 255, 255, 230}, true);
+                    {48, 98, 180, 255}, {255, 255, 255, 255}, {226, 242, 255, 255}, {255, 255, 255, 230},
+                    true);
     case BoxColorId::BlackRibbon:
         return make({26, 28, 36, 255}, {244, 246, 252, 220}, {188, 194, 210, 96}, {250, 250, 254, 255},
-                    {38, 40, 52, 255}, {255, 255, 255, 255}, {236, 222, 242, 255}, {255, 255, 255, 225}, true);
+                    {38, 40, 52, 255}, {255, 255, 255, 255}, {236, 222, 242, 255}, {255, 255, 255, 225},
+                    true);
     default:
         return make({252, 253, 255, 255}, {94, 138, 214, 225}, {176, 202, 242, 150}, {40, 46, 68, 255},
                     {255, 255, 255, 255}, {42, 62, 118, 255}, {58, 106, 198, 255}, {52, 58, 82, 225}, false);
     }
 }
 
-void draw_theme_background(SDL_Renderer *r, const UiTheme &theme, const std::vector<StarPoint> &stars, float time,
-                           bool animate) {
+void draw_theme_background(SDL_Renderer *r, const UiTheme &theme, const std::vector<StarPoint> &stars,
+                           float time, bool animate) {
     if (theme.id == ThemeId::SoraSky8Bit) {
         draw_sora_summer_sky(r, time, animate);
     } else {
@@ -375,7 +400,8 @@ void draw_theme_background(SDL_Renderer *r, const UiTheme &theme, const std::vec
 void save_ui_prefs(const std::string &data_dir, ThemeId theme, bool animate_bg, bool clock_333,
                    const TextBoxPrefs &box, const ControlsPrefs &ctrl) {
     std::ofstream out(data_dir + "/ui.cfg", std::ios::trunc);
-    if (!out) return;
+    if (!out)
+        return;
     out << "theme=" << static_cast<int>(theme) << '\n';
     out << "animate_bg=" << (animate_bg ? 1 : 0) << '\n';
     out << "clock_333=" << (clock_333 ? 1 : 0) << '\n';
@@ -413,13 +439,16 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
                    TextBoxPrefs &box, ControlsPrefs &ctrl) {
     auto parse_bind = [](const char *s, PspBindId fallback) -> PspBindId {
         const int v = std::atoi(s);
-        if (v >= 0 && v < static_cast<int>(PspBindId::Count)) return static_cast<PspBindId>(v);
+        if (v >= 0 && v < static_cast<int>(PspBindId::Count))
+            return static_cast<PspBindId>(v);
         return fallback;
     };
     std::ifstream in(data_dir + "/ui.cfg");
-    if (!in) return;
+    if (!in)
+        return;
     for (std::string line; std::getline(in, line);) {
-        while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
+        while (!line.empty() && (line.back() == '\r' || line.back() == '\n'))
+            line.pop_back();
         if (line.rfind("theme=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 6);
             theme = (v == 1) ? ThemeId::SoraSky8Bit : ThemeId::NightRabbit;
@@ -432,13 +461,16 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             box.opacity_pct = std::max(25, std::min(100, v));
         } else if (line.rfind("box_color=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 10);
-            if (v >= 0 && v < static_cast<int>(BoxColorId::Count)) box.color = static_cast<BoxColorId>(v);
+            if (v >= 0 && v < static_cast<int>(BoxColorId::Count))
+                box.color = static_cast<BoxColorId>(v);
         } else if (line.rfind("box_size=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 9);
-            if (v >= 0 && v < static_cast<int>(BoxSizeId::Count)) box.size = static_cast<BoxSizeId>(v);
+            if (v >= 0 && v < static_cast<int>(BoxSizeId::Count))
+                box.size = static_cast<BoxSizeId>(v);
         } else if (line.rfind("box_style=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 10);
-            if (v >= 0 && v < static_cast<int>(BoxStyleId::Count)) box.style = static_cast<BoxStyleId>(v);
+            if (v >= 0 && v < static_cast<int>(BoxStyleId::Count))
+                box.style = static_cast<BoxStyleId>(v);
         } else if (line.rfind("screen_effects=", 0) == 0) {
             box.screen_effects = (std::atoi(line.c_str() + 15) != 0);
         } else if (line.rfind("effects_speed=", 0) == 0) {
@@ -449,7 +481,8 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             box.auto_speed = std::max(0, std::min(4, std::atoi(line.c_str() + 11)));
         } else if (line.rfind("display_font=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 13);
-            if (v >= 0 && v < static_cast<int>(DisplayFontId::Count)) box.display_font = static_cast<DisplayFontId>(v);
+            if (v >= 0 && v < static_cast<int>(DisplayFontId::Count))
+                box.display_font = static_cast<DisplayFontId>(v);
         } else if (line.rfind("color_text=", 0) == 0) {
             box.color_text = (std::atoi(line.c_str() + 11) != 0);
         } else if (line.rfind("skip_read_only=", 0) == 0) {
@@ -458,7 +491,8 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             box.voice_sync = (std::atoi(line.c_str() + 11) != 0);
         } else if (line.rfind("gui_font=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 9);
-            if (v >= 0 && v < static_cast<int>(DisplayFontId::Count)) box.gui_font = static_cast<DisplayFontId>(v);
+            if (v >= 0 && v < static_cast<int>(DisplayFontId::Count))
+                box.gui_font = static_cast<DisplayFontId>(v);
         } else if (line.rfind("gui_font_scale=", 0) == 0) {
             box.gui_font_scale = std::max(0, std::min(3, std::atoi(line.c_str() + 15)));
         } else if (line.rfind("gui_style_titles=", 0) == 0) {
@@ -491,7 +525,8 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             ctrl.swap_lr = (std::atoi(line.c_str() + 13) != 0);
         }
     }
-    if (ctrl.confirm == ctrl.cancel) reset_controls_defaults(ctrl);
+    if (ctrl.confirm == ctrl.cancel)
+        reset_controls_defaults(ctrl);
 }
 
-}  // namespace lr
+} // namespace lr
