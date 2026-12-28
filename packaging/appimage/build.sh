@@ -93,6 +93,7 @@ PY="${PYTHON:-python3}"
   --add-data "$ROOT/tools/hgo_compile.py:." \
   --add-data "$ROOT/tools/build_black_data.py:." \
   --add-data "$ROOT/tools/pack_pak.py:." \
+  --add-data "$ROOT/tools/setup_base.py:." \
   --add-data "$ROOT/assets/logo_120.png:." \
   "$ROOT/tools/setup_gui.py"
 
@@ -132,16 +133,7 @@ esac
 EOF
 chmod +x "$APPDIR/AppRun"
 
-cat > "$APPDIR/LuminousBlackSetup.desktop" <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=Luminous Black Setup
-Comment=Install Bible Black on PSP and PC (bring your own game data)
-Exec=LuminousBlackSetup
-Icon=luminousblack
-Categories=Game;
-Terminal=false
-EOF
+"$PY" "$ROOT/tools/gen_desktop.py" "$ROOT/game.json" "$APPDIR/LuminousBlackSetup.desktop"
 
 cp "$ROOT/assets/logo_120.png" "$APPDIR/luminousblack.png"
 cp "$ROOT/assets/logo_120.png" "$APPDIR/.DirIcon"

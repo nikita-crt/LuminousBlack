@@ -1,0 +1,13 @@
+{
+  "slug": "LuminousBlack",
+  "title": "Luminous Black",
+  "desktop_name": "Luminous Black Setup",
+  "desktop_comment": "Install Bible Black on PSP and PC (bring your own game data)",
+  "game_name": "Bible Black",
+  "engine": "ActiveSoft A98",
+  "accent": "#D4A448",
+  "min_scripts": 11,
+  "has_voices": true,
+  "has_videos": false,
+  "video_source": "none"
+}
