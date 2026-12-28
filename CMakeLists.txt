@@ -14,6 +14,7 @@ add_executable(${PROJECT_NAME}
     src/soft_ui.cpp
     src/theme.cpp
     src/thumb_cache.cpp
+    src/vn_audio.cpp
     src/vn_engine.cpp
     src/vn_saves.cpp
 )
