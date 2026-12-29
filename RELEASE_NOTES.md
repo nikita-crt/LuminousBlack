@@ -1,3 +1,11 @@
+## v0.1.22
+
+- Synced `kVersion` and installer `APP_VERSION` to **`0.1.22`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.21
 
 - Polished the **`Original` Bible Black textbox** against live `BBLACK.EXE` captures (`GE-Proton10-34`):
