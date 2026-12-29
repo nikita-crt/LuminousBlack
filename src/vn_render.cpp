@@ -364,17 +364,26 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
                 SDL_RenderSetClipRect(r, nullptr);
         }
 
-        // Antique brass/gold double metallic border
+        // Antique brass/gold double metallic border with corner rivets (matches PC BBLACK.EXE)
         ui_stroke_round_rect(r, bx, by, bw, bh, 0, {92, 70, 30, 240});
         ui_stroke_round_rect(r, bx + 1, by + 1, bw - 2, bh - 2, 0, {218, 182, 92, 245});
         SDL_SetRenderDrawColor(r, 246, 224, 148, 210);
         SDL_RenderDrawLine(r, bx + 1, by + 1, bx + bw - 2, by + 1);
         SDL_RenderDrawLine(r, bx + 1, by + 1, bx + 1, by + bh - 2);
         ui_stroke_round_rect(r, bx + 3, by + 3, bw - 6, bh - 6, 0, {126, 98, 44, 220});
+        auto draw_rivet = [&](int rx, int ry) {
+            ui_fill(r, rx - 2, ry - 2, 5, 5, {72, 54, 22, 245});
+            ui_fill(r, rx - 1, ry - 1, 3, 3, {214, 178, 86, 250});
+            ui_fill(r, rx - 1, ry - 1, 1, 1, {255, 242, 186, 255});
+        };
+        draw_rivet(bx + 2, by + 2);
+        draw_rivet(bx + bw - 3, by + 2);
+        draw_rivet(bx + 2, by + bh - 3);
+        draw_rivet(bx + bw - 3, by + bh - 3);
 
-        // Right-side decorative gold hexagram SYS medallion
-        const int med_r = std::max(24, (bh - 12) / 2);
-        const int mcx = bx + bw - med_r - 7;
+        // Right-side protruding gold hexagram SYS medallion (slightly taller than the box, matching PC)
+        const int med_r = std::max(28, (bh + 8) / 2);
+        const int mcx = bx + bw - med_r - 2;
         const int mcy = by + bh / 2;
         {
             auto draw_ring = [&](int rad, Rgba c) {

@@ -1,3 +1,14 @@
+## v0.1.21
+
+- Polished the **`Original` Bible Black textbox** against live `BBLACK.EXE` captures (`GE-Proton10-34`):
+  - Added metallic **gold corner rivets** with specular highlights to all four corners of the frame.
+  - Enlarged the right-side **`SYS` hexagram medallion** so it protrudes slightly above and below the textbox border, matching the real PC frame.
+- Updated `kVersion` to `0.1.21`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.20
 
 - Updated the in-game title screen `kVersion` string from `0.1.8` to `0.1.20` so it matches the actual release tag.
