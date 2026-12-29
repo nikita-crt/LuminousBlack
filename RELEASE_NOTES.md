@@ -1,3 +1,11 @@
+## v0.1.20
+
+- Updated the in-game title screen `kVersion` string from `0.1.8` to `0.1.20` so it matches the actual release tag.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.19
 
 - Added a **Screen Mode** setting in **Settings → Text Box** (saved in `settings.ini`):
