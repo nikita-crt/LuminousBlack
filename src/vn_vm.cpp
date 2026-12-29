@@ -231,6 +231,38 @@ void VnEngine::run_until_pause() {
                 speaker_ = to_ascii_safe(str(ins.args[0]));
                 voice_ = str(ins.args[1]);
                 line_ = to_ascii_safe(str(ins.args[2]));
+                // Parse Bible Black's "[ April 20 - Classroom ]" scene banners into the corner plaque.
+                if (speaker_.empty() && line_.size() >= 7u && line_[0] == '[' && line_.back() == ']') {
+                    std::string inner = line_.substr(1, line_.size() - 2);
+                    while (!inner.empty() && inner.front() == ' ')
+                        inner.erase(inner.begin());
+                    while (!inner.empty() && inner.back() == ' ')
+                        inner.pop_back();
+                    const std::size_t sep = inner.find(" - ");
+                    if (sep != std::string::npos) {
+                        std::string left = inner.substr(0, sep);
+                        std::string right = inner.substr(sep + 3);
+                        while (!left.empty() && left.back() == ' ')
+                            left.pop_back();
+                        while (!right.empty() && right.front() == ' ')
+                            right.erase(right.begin());
+                        // Convert "April DD" -> "4/DD (DOW)" matching Bible Black PC (4/28 = TUE).
+                        if (left.rfind("April ", 0) == 0 && left.size() > 6u) {
+                            const int day = std::atoi(left.c_str() + 6);
+                            static const char *const kDow[7] = {"MON", "TUE", "WED", "THU",
+                                                                "FRI", "SAT", "SUN"};
+                            if (day >= 1 && day <= 30) {
+                                const int idx = ((day - 20) % 7 + 7) % 7;
+                                plaque_date_ = "4/" + std::to_string(day) + " (" + kDow[idx] + ")";
+                            } else {
+                                plaque_date_ = left;
+                            }
+                        } else {
+                            plaque_date_ = left;
+                        }
+                        plaque_location_ = right;
+                    }
+                }
                 mark_line_read(current_scenario_, pc_, line_);
                 push_backlog(speaker_, voice_, line_, current_scenario_, pc_);
                 capture_rollback();

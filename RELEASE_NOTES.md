@@ -1,3 +1,11 @@
+## v0.1.14
+
+- Added Bible Black PC's riveted metallic **location & date corner plaque** (e.g. `Classroom` / `4/28 (TUE)`) in the **Original** style, parsed automatically from existing `[ April DD - Location ]` script banners (no script rebuild needed).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.13
 
 - Upgraded the **Original** textbox style to closely match **Bible Black PC**: dark charcoal translucent panel with subtle crimson arcane circle watermark, antique gold double metallic border, and right-side hexagram `SYS` medallion.

@@ -773,6 +773,57 @@ void VnEngine::render(float elapsed, bool paused) {
         st.draw(kScreenW - 50, 9, "Log", pal.accent, 10, FontKind::Body);
     }
 
+    // Bible Black PC riveted metallic date/location plaque (right corner)
+    if (textbox_prefs_.style == BoxStyleId::Original && !plaque_location_.empty()) {
+        const int loc_w = st.measure_width(plaque_location_, 11, FontKind::Title);
+        const int date_w = st.measure_width(plaque_date_, 10, FontKind::Title);
+        const int pw = std::max(108, std::min(196, std::max(loc_w, date_w + 26) + 22));
+        const int ph = 34;
+        const int px = kScreenW - pw - 10;
+        const int py = textbox_prefs_.show_status_pill ? 28 : 8;
+
+        // Charcoal slate backing + pewter/antique-gold riveted frame
+        ui_fill(renderer_, px, py, pw, ph, {26, 26, 24, 224});
+        ui_stroke_round_rect(renderer_, px, py, pw, ph, 0, {72, 66, 54, 240});
+        ui_stroke_round_rect(renderer_, px + 1, py + 1, pw - 2, ph - 2, 0, {188, 178, 152, 235});
+        ui_stroke_round_rect(renderer_, px + 2, py + 2, pw - 4, ph - 4, 0, {146, 122, 68, 200});
+
+        // 4 corner rivets
+        auto draw_rivet = [&](int rx, int ry) {
+            fill(renderer_, rx - 2, ry - 2, 4, 4, 96, 94, 88, 245);
+            fill(renderer_, rx - 1, ry - 1, 2, 2, 220, 216, 204, 250);
+        };
+        draw_rivet(px + 2, py + 2);
+        draw_rivet(px + pw - 3, py + 2);
+        draw_rivet(px + 2, py + ph - 3);
+        draw_rivet(px + pw - 3, py + ph - 3);
+
+        // Decorative slotted screw dial on bottom-right corner
+        const int scx = px + pw - 10;
+        const int scy = py + ph - 8;
+        auto fill_disk = [&](int cx, int cy, int rad, Rgba c) {
+            SDL_SetRenderDrawColor(renderer_, c.r, c.g, c.b, c.a);
+            for (int dy = -rad; dy <= rad; ++dy) {
+                const int dx = static_cast<int>(std::sqrt(std::max(0, rad * rad - dy * dy)));
+                SDL_RenderDrawLine(renderer_, cx - dx, cy + dy, cx + dx, cy + dy);
+            }
+        };
+        fill_disk(scx, scy, 9, {74, 62, 34, 245});
+        fill_disk(scx, scy, 8, {188, 174, 134, 245});
+        fill_disk(scx, scy, 6, {124, 122, 118, 250});
+        SDL_SetRenderDrawColor(renderer_, 32, 30, 28, 255);
+        SDL_RenderDrawLine(renderer_, scx - 3, scy + 4, scx + 3, scy - 4);
+        SDL_RenderDrawLine(renderer_, scx - 2, scy + 4, scx + 4, scy - 4);
+
+        // Location & date text
+        st.draw_outlined_clipped(px + 9, py + 4, plaque_location_, {250, 248, 240, 255}, {8, 6, 4, 255},
+                                 pw - 18, 11, FontKind::Title);
+        if (!plaque_date_.empty()) {
+            st.draw_outlined_clipped(px + 9, py + 17, plaque_date_, {242, 224, 172, 255}, {8, 6, 4, 255},
+                                     pw - 26, 10, FontKind::Title);
+        }
+    }
+
     // Soft floating toast notification (Q.Save / Q.Load / Rollback / Skip stop)
     if (!toast_msg_.empty() && elapsed < toast_until_) {
         const int tw = std::max(108, st.measure_width(toast_msg_, 10, FontKind::Body) + 26);

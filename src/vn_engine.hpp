@@ -369,6 +369,8 @@ class VnEngine {
     bool skip_mode_{};
     std::string toast_msg_;
     float toast_until_{0.f};
+    std::string plaque_location_;
+    std::string plaque_date_;
 
     std::vector<CharSlot> chars_;
 
