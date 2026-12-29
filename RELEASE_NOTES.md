@@ -1,3 +1,12 @@
+## v0.1.16
+
+- Windows Setup launcher now self-updates in place (downloads `.exe.new`, swaps via `.bat`, and relaunches automatically instead of downloading side-by-side or opening GitHub).
+- Synced launcher `APP_VERSION` to `0.1.16`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.15
 
 - Added **`Fix Sprites`** button in the Setup launcher (Windows & Linux) to extract the `93` cropped RGBA `K*.EDT` character sprites into `data/char/` and recompile `bb01..bb11.lrvn` with `560 OP_CHAR` calls without redoing audio/backgrounds.
