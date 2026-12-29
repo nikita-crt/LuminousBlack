@@ -1,3 +1,11 @@
+## v0.1.15
+
+- Added **`Fix Sprites`** button in the Setup launcher (Windows & Linux) to extract the `93` cropped RGBA `K*.EDT` character sprites into `data/char/` and recompile `bb01..bb11.lrvn` with `560 OP_CHAR` calls without redoing audio/backgrounds.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.14
 
 - Added Bible Black PC's riveted metallic **location & date corner plaque** (e.g. `Classroom` / `4/28 (TUE)`) in the **Original** style, parsed automatically from existing `[ April DD - Location ]` script banners (no script rebuild needed).

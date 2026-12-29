@@ -38,7 +38,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-APP_VERSION = "0.1.8"
+APP_VERSION = "0.1.9"
 GITHUB_REPO = "nikita-crt/LuminousBlack"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases"
@@ -659,6 +659,67 @@ def launch_gui() -> int:
                        font=("Segoe UI", 10, "bold"), padx=16, pady=7)
     go_btn.pack(side="left")
     tk.Button(btns, text="Check Install", bg=PANEL, fg=TEXT, padx=12, pady=7, command=_show_check).pack(side="left", padx=(8, 0))
+
+    def _fix_sprites():
+        gp = game_var.get().strip()
+        op = out_var.get().strip()
+        if not gp or not op:
+            messagebox.showwarning("Luminous Black", "Please choose both a PC game folder and an output / PSP folder.")
+            return
+        go_btn.configure(state="disabled")
+        fix_btn.configure(state="disabled")
+
+        def work():
+            try:
+                gdir = Path(gp)
+                if not (gdir / "A98SYS.PAK").is_file() and (gdir / "BBLACK" / "A98SYS.PAK").is_file():
+                    gdir = gdir / "BBLACK"
+                target, _is_psp = resolve_install_target(Path(op))
+                data_dir = target / "data"
+                data_dir.mkdir(parents=True, exist_ok=True)
+                sys_dir = str(Path(__file__).resolve().parent)
+                if sys_dir not in sys.path:
+                    sys.path.insert(0, sys_dir)
+                import a98_extract
+                import hgo_compile
+                import build_black_data
+
+                set_progress(0.15, "Reading A98SYS.PAK...")
+                log("Reading A98SYS.PAK for K*.EDT sprites & PIC.HGO mapping...")
+                sys_pak = a98_extract.read_all(gdir / "A98SYS.PAK")
+                _ref_bgs, ref_voices = build_black_data.scan_refs(sys_pak)
+                pic_raw = sys_pak.get("PIC.HGO") or sys_pak.get("pic.hgo") or b""
+                pic_map = hgo_compile.parse_pic_map(pic_raw) if pic_raw else {}
+
+                set_progress(0.45, "Extracting 93 character sprites -> data/char/...")
+                n_ch, valid_chars = build_black_data.build_chars(sys_pak, data_dir / "char", 4)
+                log(f"Extracted {n_ch} character sprites -> {data_dir / 'char'}")
+
+                valid_bgs = {p.stem.lower() for p in (data_dir / "bg").glob("*.png")} if (data_dir / "bg").is_dir() else set()
+                valid_bgms = {p.stem.lower() for p in (data_dir / "bgm").glob("*.ogg")} if (data_dir / "bgm").is_dir() else set()
+                valid_ses = {p.stem.lower() for p in (data_dir / "se").glob("*.ogg")} if (data_dir / "se").is_dir() else set()
+
+                set_progress(0.80, "Recompiling bb01..bb11.lrvn with OP_CHAR...")
+                totals = build_black_data.build_scripts(
+                    sys_pak, data_dir / "scripts", valid_bgs, valid_ses, valid_bgms, ref_voices, valid_chars, pic_map
+                )
+                log(f"Recompiled scripts: {totals}")
+                set_progress(1.0, f"Done! {n_ch} sprites + {totals.get('chars', 0)} OP_CHAR cues ready.")
+                root.after(0, lambda: messagebox.showinfo(
+                    "Luminous Black",
+                    f"Fixed sprites & scripts in:\n{data_dir}\n\nSprites: {n_ch}\nCharacter cues: {totals.get('chars', 0)}",
+                ))
+            except Exception as e:
+                log(f"ERROR: {e}")
+                root.after(0, lambda err=str(e): (status_var.set(f"Error: {err}"), messagebox.showerror("Error", err)))
+            finally:
+                root.after(0, lambda: (go_btn.configure(state="normal"), fix_btn.configure(state="normal")))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    fix_btn = tk.Button(btns, text="Fix Sprites", bg="#8A5A28", fg="#FFFFFF", relief="flat",
+                        padx=12, pady=7, command=_fix_sprites)
+    fix_btn.pack(side="left", padx=(8, 0))
     tk.Button(btns, text="Open Folder", bg=PANEL, fg=TEXT, padx=12, pady=7,
               command=lambda: out_var.get().strip() and open_folder(resolve_install_target(Path(out_var.get().strip()))[0])).pack(side="right")
 
