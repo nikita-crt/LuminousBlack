@@ -1,3 +1,21 @@
+## v0.1.12
+
+- Fixed the 1-frame Auto Mode text flicker when advancing to the next line.
+- Added **`Auto: Wait for Voice`** option in Settings (`Display, Fonts & Audio`).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
+## v0.1.11
+
+- Fixed `Display Font` override so dialogue fonts work independently of `GUI Font`.
+- Dynamic `line_h` scaling and auto-sized choice hint pill for `480×272` PSP fit.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 # Luminous Black Release Notes
 
 ## v0.1.3
