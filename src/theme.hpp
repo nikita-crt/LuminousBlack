@@ -103,6 +103,7 @@ struct TextBoxPrefs {
 
     // Classic VN config options
     bool screen_effects{true}; // enables BG crossfades, sprite fade-ins, and @Flash
+    int aspect_mode{0};        // 0 = Original 4:3 (default), 1 = Cropped (16:9 fill), 2 = Stretched
     int effects_speed{3};      // 1 (slow) .. 5 (fast), default 3 (1.0x)
     int text_speed{4};         // 1 (slow) .. 5 (instant), default 4 (fast)
     int auto_speed{0};         // 0 (off), 1 (slow) .. 4 (fast)

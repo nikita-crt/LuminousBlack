@@ -1,3 +1,16 @@
+## v0.1.19
+
+- Added a **Screen Mode** setting in **Settings → Text Box** (saved in `settings.ini`):
+  - **`Original 4:3` (default):** centered `362×272` pillarbox with zero cropping and zero stretching.
+  - **`Cropped (Fill)`:** full `480×272` cover-crop preserving aspect ratio.
+  - **`Stretched`:** full `480×272` widescreen stretch.
+- Adjusted the **dialogue textbox (`Original` and styled)** to fit cleanly inside the **`362px` `4:3` stage** with automatic height expansion so text never overflows past the borders or `SYS` medallion.
+- Automatically constrained multi-character sprite placement inside the active `4:3` stage when `Original 4:3` is selected.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.18
 
 - Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).

@@ -1995,7 +1995,7 @@ int main(int argc, char **argv) {
             if (pressed & act_back)
                 screen = settings_return_screen;
         } else if (screen == Screen::TextBoxSettings) {
-            constexpr int kBoxRows = 22;
+            constexpr int kBoxRows = 23;
             if (pressed & kBtnUp)
                 box_sel = (box_sel + kBoxRows - 1) % kBoxRows;
             if (pressed & kBtnDown)
@@ -2073,6 +2073,9 @@ int main(int argc, char **argv) {
                     break;
                 case 21:
                     box_prefs.auto_wait_voice = !box_prefs.auto_wait_voice;
+                    break;
+                case 22:
+                    box_prefs.aspect_mode = (box_prefs.aspect_mode + delta + 3) % 3;
                     break;
                 default:
                     break;
@@ -2807,7 +2810,7 @@ int main(int argc, char **argv) {
                                           },
                                           t.footer_text, 10, 8);
 
-            constexpr int kTotalRows = 22;
+            constexpr int kTotalRows = 23;
             constexpr int kVisRows = 4;
             lr::clamp_scroll(box_sel, box_scroll, kTotalRows, kVisRows);
 
@@ -2888,6 +2891,13 @@ int main(int argc, char **argv) {
                     std::snprintf(buf, sizeof buf, "Box Size:  <  %s  >", lr::box_size_name(box_prefs.size));
                     draw_button(renderer, 22, ry, 428, 22, buf, sel, t.mint);
                     break;
+                case 22: {
+                    static const char *kAspectNames[] = {"Original 4:3", "Cropped (Fill)", "Stretched"};
+                    const int am = std::max(0, std::min(2, box_prefs.aspect_mode));
+                    std::snprintf(buf, sizeof buf, "Screen Mode:  <  %s  >", kAspectNames[am]);
+                    draw_button(renderer, 22, ry, 428, 22, buf, sel, t.gold);
+                    break;
+                }
                 case 14:
                     draw_toggle_row(renderer, 22, ry, 428, 22, "Skip Read Only", box_prefs.skip_read_only,
                                     sel, t.mint);

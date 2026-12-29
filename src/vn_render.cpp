@@ -302,9 +302,12 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     if (prefs.style == BoxStyleId::Original) {
         // Bible Black (ActiveSoft) PC style: dark charcoal translucent panel with subtle crimson
         // magic circle watermark, antique gold double metallic border, and right-side hexagram SYS
-        // medallion.
-        bw = 466;
-        bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 94 : 78);
+        // medallion. Constrained to 362px in Original 4:3 mode so text never overflows the stage.
+        bw = (prefs.aspect_mode == 0) ? 362 : 466;
+        const int wrap_lines = static_cast<int>(
+            is_end_msg ? 2 : std::min<std::size_t>(max_lines, st.wrap_px(text, bw - 82, font_sz, body_kind).size()));
+        const int base_bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 94 : 78);
+        bh = std::max(base_bh, 18 + wrap_lines * line_h + (show_advance_prompt ? 10 : 6));
         const int bx = (kScreenW - bw) / 2;
         const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
         const std::uint8_t bg_a =
@@ -471,6 +474,9 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         return;
     }
 
+    if (prefs.aspect_mode == 0) {
+        bw = std::min(bw, 362);
+    }
     const int bx = (kScreenW - bw) / 2;
     const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
 
@@ -560,15 +566,49 @@ void VnEngine::render(float elapsed, bool paused) {
         }
     }
     const int bg_margin = (cam_dx != 0 || cam_dy != 0) ? 16 : 0;
+    const int amode = std::max(0, std::min(2, textbox_prefs_.aspect_mode));
+    constexpr int kStage43W = 362;
+    constexpr int kStage43X = (kScreenW - kStage43W) / 2;
 
     auto draw_bg_layer = [&](SDL_Texture *tex, bool is_solid, SDL_Color solid, std::uint8_t alpha) {
-        SDL_Rect full{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
-                      kScreenH + bg_margin * 2};
-        if (!is_solid && tex != nullptr) {
-            SDL_SetTextureAlphaMod(tex, alpha);
-            SDL_RenderCopy(renderer_, tex, nullptr, &full);
+        if (is_solid || tex == nullptr) {
+            const int sx = (amode == 0) ? kStage43X : 0;
+            const int sw = (amode == 0) ? kStage43W : kScreenW;
+            fill(renderer_, sx, 0, sw, kScreenH, solid.r, solid.g, solid.b, alpha);
+            return;
+        }
+        SDL_SetTextureAlphaMod(tex, alpha);
+        if (amode == 0) {
+            // Original 4:3 (centered pillarbox, zero cropping, zero stretching)
+            SDL_Rect dst{kStage43X - bg_margin + cam_dx, -bg_margin + cam_dy, kStage43W + bg_margin * 2,
+                         kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, nullptr, &dst);
+        } else if (amode == 1) {
+            // Cropped (16:9 cover fill preserving native aspect ratio)
+            int tw = 0, th = 0;
+            SDL_QueryTexture(tex, nullptr, nullptr, &tw, &th);
+            SDL_Rect src{0, 0, tw, th};
+            if (tw > 0 && th > 0) {
+                const int target_h = (tw * kScreenH) / kScreenW;
+                if (target_h < th) {
+                    src.y = (th - target_h) / 2;
+                    src.h = target_h;
+                } else {
+                    const int target_w = (th * kScreenW) / kScreenH;
+                    if (target_w < tw) {
+                        src.x = (tw - target_w) / 2;
+                        src.w = target_w;
+                    }
+                }
+            }
+            SDL_Rect dst{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
+                         kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, (tw > 0 && th > 0) ? &src : nullptr, &dst);
         } else {
-            fill(renderer_, 0, 0, kScreenW, kScreenH, solid.r, solid.g, solid.b, alpha);
+            // Stretched (full 480x272)
+            SDL_Rect full{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
+                          kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, nullptr, &full);
         }
     };
 
@@ -636,22 +676,22 @@ void VnEngine::render(float elapsed, bool paused) {
             SDL_SetTextureAlphaMod(slot.texture, alpha);
             int cx = kScreenW / 2;
             if (active_count >= 2 && all_centered) {
-                // Auto-distribute simultaneous sprites cleanly side-by-side instead of overlapping!
+                // Auto-distribute simultaneous sprites cleanly inside the active stage!
                 if (active_count == 2) {
-                    cx = (visible_idx == 0) ? 148 : 332;
+                    cx = (visible_idx == 0) ? ((amode == 0) ? 176 : 148) : ((amode == 0) ? 304 : 332);
                 } else {
-                    const int span = 296;
+                    const int span = (amode == 0) ? 228 : 296;
                     cx = (kScreenW - span) / 2 + (span * visible_idx) / std::max(1, active_count - 1);
                 }
             } else {
-                // Softly scale & clamp PC 800px offsets so extreme values (e.g. x=400) never clip off-screen.
+                // Softly scale & clamp PC 800px offsets so extreme values never clip off-screen.
                 const int clamped_x = std::max(-320, std::min(320, slot.x));
-                cx = kScreenW / 2 + (clamped_x * 145) / 320;
+                const int spread = (amode == 0) ? 110 : 145;
+                cx = kScreenW / 2 + (clamped_x * spread) / 320;
             }
-            // Extra safety guard for wide sprites near the left/right edges when 2+ characters share the
-            // stage.
             if (active_count >= 2) {
-                cx = std::max(96, std::min(kScreenW - 96, cx));
+                const int edge = (amode == 0) ? 118 : 96;
+                cx = std::max(edge, std::min(kScreenW - edge, cx));
             }
             cx += cam_dx / 2;
             const int dst_y = kScreenH - slot.h + slot.bottom_pad + slot.y * kScreenH / 600 + cam_dy / 2;

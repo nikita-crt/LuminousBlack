@@ -410,6 +410,7 @@ void save_ui_prefs(const std::string &data_dir, ThemeId theme, bool animate_bg, 
     out << "box_size=" << static_cast<int>(box.size) << '\n';
     out << "box_style=" << static_cast<int>(box.style) << '\n';
     out << "screen_effects=" << (box.screen_effects ? 1 : 0) << '\n';
+    out << "aspect_mode=" << box.aspect_mode << '\n';
     out << "effects_speed=" << box.effects_speed << '\n';
     out << "text_speed=" << box.text_speed << '\n';
     out << "auto_speed=" << box.auto_speed << '\n';
@@ -474,6 +475,8 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
                 box.style = static_cast<BoxStyleId>(v);
         } else if (line.rfind("screen_effects=", 0) == 0) {
             box.screen_effects = (std::atoi(line.c_str() + 15) != 0);
+        } else if (line.rfind("aspect_mode=", 0) == 0) {
+            box.aspect_mode = std::max(0, std::min(2, std::atoi(line.c_str() + 12)));
         } else if (line.rfind("effects_speed=", 0) == 0) {
             box.effects_speed = std::max(1, std::min(5, std::atoi(line.c_str() + 14)));
         } else if (line.rfind("text_speed=", 0) == 0) {
