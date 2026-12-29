@@ -381,6 +381,8 @@ bool is_event_cg_entry(const std::string &name) {
     if (name.size() >= 2) {
         const char c0 = static_cast<char>(std::tolower(static_cast<unsigned char>(name[0])));
         const char c1 = static_cast<char>(std::tolower(static_cast<unsigned char>(name[1])));
+        if ((c0 == 'e' || c0 == 'f' || c0 == 'a') && std::isdigit(static_cast<unsigned char>(c1)))
+            return true;
         if (c0 == 'e' && std::isalpha(static_cast<unsigned char>(c1)))
             return true;
         if (c0 == 's' && c1 == 'p')
@@ -389,17 +391,27 @@ bool is_event_cg_entry(const std::string &name) {
     return false;
 }
 
+bool is_utility_bg_entry(const std::string &name) {
+    std::string lo;
+    lo.reserve(name.size());
+    for (char c : name)
+        lo.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    return lo == "black" || lo == "white" || lo == "kaisou" || lo == "opscroll";
+}
+
 std::vector<lr::MuseumEntry> filter_gallery(const lr::Museum &museum, const lr::VnEngine &vn,
                                             GalleryCat cat) {
     if (cat == GalleryCat::Sprites)
         return museum.char_images();
     const auto &bg = museum.bg_images();
-    if (cat == GalleryCat::AllCg)
-        return bg;
     std::vector<lr::MuseumEntry> out;
     out.reserve(bg.size());
     for (const auto &e : bg) {
-        if (cat == GalleryCat::EventCg && is_event_cg_entry(e.name))
+        if (is_utility_bg_entry(e.name))
+            continue;
+        if (cat == GalleryCat::AllCg)
+            out.push_back(e);
+        else if (cat == GalleryCat::EventCg && is_event_cg_entry(e.name))
             out.push_back(e);
         else if (cat == GalleryCat::Scenery && !is_event_cg_entry(e.name))
             out.push_back(e);

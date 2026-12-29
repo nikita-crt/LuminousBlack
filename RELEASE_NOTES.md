@@ -1,3 +1,12 @@
+## v0.1.17
+
+- Fixed **Gallery** classification for **Bible Black**: `Event CG` now recognizes `e*`, `f*`, and `a*` numbered CGs (`554` images instead of `0`), and `All CG` / `Scenery` hide utility cards (`black`, `white`, `kaisou`, `opscroll`).
+- Synced `is_event_cg_name()` in `vn_saves.cpp` so loading a save on an Event CG clears lingering sprites properly.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.16
 
 - Windows Setup launcher now self-updates in place (downloads `.exe.new`, swaps via `.bat`, and relaunches automatically instead of downloading side-by-side or opening GitHub).
