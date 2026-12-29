@@ -1,3 +1,11 @@
+## v0.1.13
+
+- Upgraded the **Original** textbox style to closely match **Bible Black PC**: dark charcoal translucent panel with subtle crimson arcane circle watermark, antique gold double metallic border, and right-side hexagram `SYS` medallion.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.12
 
 - Fixed the 1-frame Auto Mode text flicker when advancing to the next line.
