@@ -257,6 +257,90 @@ def scan_refs(sys_pak: Dict[str, bytes]) -> Tuple[Set[str], Set[str]]:
     return ref_bgs, ref_voices
 
 
+def _decode_one_char(args: Tuple[str, bytes, str]) -> str:
+    stem, raw, dst = args
+    _kind, im = edt_decode.decode_any(raw)
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+    # ActiveSoft K*.EDT uses a solid corner background color (typically RGB 64,64,64).
+    # Flood-fill from borders with a small tolerance for clean anti-aliased cutouts.
+    bg = px[0, 0][:3]
+    tol = 18
+
+    def is_bg(r: int, g: int, b: int) -> bool:
+        return abs(r - bg[0]) <= tol and abs(g - bg[1]) <= tol and abs(b - bg[2]) <= tol
+
+    visited = bytearray(w * h)
+    stack: List[Tuple[int, int]] = []
+    for x in range(w):
+        for y in (0, h - 1):
+            if is_bg(*px[x, y][:3]):
+                stack.append((x, y))
+                visited[y * w + x] = 1
+    for y in range(1, h - 1):
+        for x in (0, w - 1):
+            if is_bg(*px[x, y][:3]):
+                stack.append((x, y))
+                visited[y * w + x] = 1
+
+    while stack:
+        x, y = stack.pop()
+        px[x, y] = (0, 0, 0, 0)
+        if x > 0 and not visited[y * w + (x - 1)] and is_bg(*px[x - 1, y][:3]):
+            visited[y * w + (x - 1)] = 1
+            stack.append((x - 1, y))
+        if x + 1 < w and not visited[y * w + (x + 1)] and is_bg(*px[x + 1, y][:3]):
+            visited[y * w + (x + 1)] = 1
+            stack.append((x + 1, y))
+        if y > 0 and not visited[(y - 1) * w + x] and is_bg(*px[x, y - 1][:3]):
+            visited[(y - 1) * w + x] = 1
+            stack.append((x, y - 1))
+        if y + 1 < h and not visited[(y + 1) * w + x] and is_bg(*px[x, y + 1][:3]):
+            visited[(y + 1) * w + x] = 1
+            stack.append((x, y + 1))
+
+    # Crop empty horizontal transparent padding so sprites center cleanly and save PSP VRAM.
+    bbox = im.getbbox()
+    if bbox:
+        im = im.crop((bbox[0], 0, bbox[2], h))
+        w, h = im.size
+
+    # Scale proportionally to PSP height (272 px).
+    if h != PSP_H:
+        nw = max(1, int(round(w * PSP_H / h)))
+        im = im.resize((nw, PSP_H), Image.Resampling.LANCZOS)
+    im.save(dst, optimize=False)
+    return stem
+
+
+def build_chars(sys_pak: Dict[str, bytes], char_dir: Path, workers: int) -> Tuple[int, Set[str]]:
+    char_dir.mkdir(parents=True, exist_ok=True)
+    jobs: List[Tuple[str, bytes, str]] = []
+    valid: Set[str] = set()
+    for key, raw in sorted(sys_pak.items()):
+        p = Path(key)
+        stem = p.stem.lower()
+        ext = p.suffix.lower()
+        if ext == ".edt" and stem.startswith("k") and stem != "kaisou":
+            jobs.append((stem, raw, str(char_dir / f"{stem}.png")))
+    done = 0
+    errors = 0
+    pool_cls = ThreadPoolExecutor if getattr(sys, "frozen", False) else ProcessPoolExecutor
+    with pool_cls(max_workers=workers) as ex:
+        futs = [ex.submit(_decode_one_char, j) for j in jobs]
+        for fut in as_completed(futs):
+            try:
+                valid.add(fut.result())
+                done += 1
+            except Exception as exc:
+                errors += 1
+                print(f"  [warn] char decode failed: {exc}", flush=True)
+    if errors:
+        print(f"  [warn] {errors} char sprite(s) failed to decode", flush=True)
+    return done, valid
+
+
 def build_scripts(
     sys_pak: Dict[str, bytes],
     out_scripts: Path,
@@ -264,10 +348,15 @@ def build_scripts(
     valid_ses: Set[str],
     valid_bgms: Set[str],
     valid_voices: Set[str],
+    valid_chars: Set[str],
+    pic_map: Dict[str, List[str]],
 ) -> Dict[str, int]:
     out_scripts.mkdir(parents=True, exist_ok=True)
     order: List[str] = []
-    totals = {"scenarios": 0, "lines": 0, "voices": 0, "bgs": 0, "bgm": 0, "se": 0, "choices": 0, "branches": 0}
+    totals = {
+        "scenarios": 0, "lines": 0, "voices": 0, "bgs": 0, "chars": 0,
+        "bgm": 0, "se": 0, "choices": 0, "branches": 0,
+    }
     for i in range(1, 12):
         raw = sys_pak.get(f"{i:02d}.HGO")
         if not raw:
@@ -275,13 +364,14 @@ def build_scripts(
         sid = f"bb{i:02d}"
         nxt = f"bb{i + 1:02d}" if i < 11 else None
         ops, st, stats = hgo_compile.compile_hgo_script(
-            i, raw, nxt, valid_bgs, valid_ses, valid_bgms, valid_voices
+            i, raw, nxt, valid_bgs, valid_ses, valid_bgms, valid_voices,
+            valid_chars=valid_chars, pic_map=pic_map,
         )
         (out_scripts / f"{sid}.lrvn").write_bytes(hgo_compile.encode_lrvn(ops, st))
         order.append(sid)
         totals["scenarios"] += 1
-        for k in ("lines", "voices", "bgs", "bgm", "se", "choices", "branches"):
-            totals[k] += stats[k]
+        for k in ("lines", "voices", "bgs", "chars", "bgm", "se", "choices", "branches"):
+            totals[k] += stats.get(k, 0)
     (out_scripts / "order.txt").write_text("\n".join(order) + "\n", encoding="utf-8")
     return totals
 
@@ -291,6 +381,7 @@ def main() -> int:
     ap.add_argument("--game-dir", type=Path, required=True)
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--skip-voices", action="store_true")
+    ap.add_argument("--chars-and-scripts-only", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
 
@@ -301,34 +392,55 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     tmp.mkdir(parents=True, exist_ok=True)
 
-    print("[1/5] Loading A98SYS.PAK...")
+    print("[1/6] Loading A98SYS.PAK...")
     sys_pak = a98_extract.read_all(g / "A98SYS.PAK")
     ref_bgs, ref_voices = scan_refs(sys_pak)
-    print(f"      {len(sys_pak)} entries; {len(ref_bgs)} referenced BGs/CGs, {len(ref_voices)} referenced voices.")
+    pic_raw = sys_pak.get("PIC.HGO") or sys_pak.get("pic.hgo") or b""
+    pic_map = hgo_compile.parse_pic_map(pic_raw) if pic_raw else {}
+    print(f"      {len(sys_pak)} entries; {len(ref_bgs)} BGs/CGs, {len(pic_map)} sprite bases, {len(ref_voices)} voices.")
 
-    print("[2/5] Decoding .EDT/.ED8 images -> bg/ (480x272 PNG)...")
+    if args.chars_and_scripts_only:
+        valid_bgs = {p.stem.lower() for p in (out / "bg").glob("*.png")} if (out / "bg").exists() else set()
+        valid_bgms = {p.stem.lower() for p in (out / "bgm").glob("*.ogg")} if (out / "bgm").exists() else set()
+        valid_ses = {p.stem.lower() for p in (out / "se").glob("*.ogg")} if (out / "se").exists() else set()
+        valid_voices = ref_voices
+        print("[+] Decoding K*.EDT character sprites -> char/ (RGBA PNG)...")
+        n_ch, valid_chars = build_chars(sys_pak, out / "char", args.workers)
+        print(f"      {n_ch} character sprites ready.")
+        print("[+] Recompiling 01.HGO..11.HGO -> scripts/bb01..bb11.lrvn...")
+        totals = build_scripts(sys_pak, out / "scripts", valid_bgs, valid_ses, valid_bgms, valid_voices, valid_chars, pic_map)
+        print(f"      {totals}")
+        shutil.rmtree(tmp, ignore_errors=True)
+        print(f"DONE in {time.time() - t0:.1f}s -> {out}")
+        return 0
+
+    print("[2/6] Decoding .EDT/.ED8 images -> bg/ (480x272 PNG)...")
     n_bg, valid_bgs = build_images(sys_pak, ref_bgs, out / "bg", args.workers)
     print(f"      {n_bg} images decoded ({len(valid_bgs)} total incl. black/white).")
 
-    print("[3/5] Converting STREAM.PAK BGM -> bgm/*.ogg...")
+    print("[3/6] Decoding K*.EDT character sprites -> char/ (RGBA PNG)...")
+    n_ch, valid_chars = build_chars(sys_pak, out / "char", args.workers)
+    print(f"      {n_ch} character sprites ready.")
+
+    print("[4/6] Converting STREAM.PAK BGM -> bgm/*.ogg...")
     n_bgm, valid_bgms = build_bgm(g / "STREAM.PAK", out / "bgm", tmp, args.workers)
     print(f"      {n_bgm} BGM tracks ready.")
 
-    print("[4/5] Converting A98SYS.PAK SFX -> se/*.ogg...")
+    print("[5/6] Converting A98SYS.PAK SFX -> se/*.ogg...")
     n_se, valid_ses = build_se(sys_pak, out / "se", tmp, args.workers)
     print(f"      {n_se} SFX ready.")
 
     valid_voices: Set[str] = set()
     if not args.skip_voices:
-        print("[5/5] Transcoding VOICE.PAK + VOICE2.PAK -> voice.pak (LRPK v1)...")
+        print("[6/6] Transcoding VOICE.PAK + VOICE2.PAK -> voice.pak (LRPK v1)...")
         n_v, valid_voices = build_voices(g, out / "voice.pak", tmp, ref_voices, args.workers)
         vp_mb = (out / "voice.pak").stat().st_size / 1048576
         print(f"      {n_v:,} voice lines packed -> voice.pak ({vp_mb:.1f} MB).")
     else:
-        print("[5/5] Skipping voices.")
+        print("[6/6] Skipping voices.")
 
     print("[+] Compiling 01.HGO..11.HGO -> scripts/bb01..bb11.lrvn...")
-    totals = build_scripts(sys_pak, out / "scripts", valid_bgs, valid_ses, valid_bgms, valid_voices)
+    totals = build_scripts(sys_pak, out / "scripts", valid_bgs, valid_ses, valid_bgms, valid_voices, valid_chars, pic_map)
     print(f"      {totals}")
 
     shutil.rmtree(tmp, ignore_errors=True)

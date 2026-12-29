@@ -160,6 +160,48 @@ def _read_cstr(data: bytes, pos: int, end: int) -> Tuple[bytes, int]:
     return data[pos:nul], nul + 1
 
 
+def parse_pic_map(pic_data: bytes) -> Dict[str, List[str]]:
+    """Extract base_code -> [kXX...] sprite arrays directly from PIC.HGO ($GetPicRealFn)."""
+    _, funcs = parse_functions(pic_data)
+    if "$GetPicRealFn" not in funcs:
+        return {}
+    s, e = funcs["$GetPicRealFn"]
+    body = pic_data[s:e]
+    blocks = body.split(b"SYSTEMOFDOWN")
+    mapping: Dict[str, List[str]] = {}
+    for i, blk in enumerate(blocks[:-1]):
+        mb = re.search(rb"_base\x00(.{1,6}?)\x00", blk)
+        base = mb.group(1).decode("ascii", errors="ignore").lower() if mb else ("02" if i == 0 else "")
+        stems = [
+            m.group(0).decode("ascii").lower()
+            for m in re.finditer(rb"k\d{2}[a-z][0-9]?(?=\x00)", blk)
+        ]
+        if base and stems:
+            mapping[base] = stems
+    return mapping
+
+
+def _parse_top_call_args(data: bytes, pos: int, end: int) -> Tuple[Optional[str], int, int]:
+    """Parse arguments of a $top/$top_o/$top2/$top3 call starting right after the function name NUL."""
+    # Pattern: 01 f0  01 01 01 30 00 10 14 <str>\0 01 02  [01 f0 01 01 01 10 <b1> ... 01 02]  01 f1
+    cur = pos
+    base: Optional[str] = None
+    no = 0
+    limit = min(end, pos + 96)
+    f1 = data.find(b"\x01\xf1", cur, limit)
+    if f1 == -1:
+        return None, 0, pos
+    seg = data[cur:f1]
+    ms = re.search(rb"\x01\x01\x01\x30\x00\x10\x14([^\x00]{0,16})\x00", seg)
+    if ms:
+        base = ms.group(1).decode("ascii", errors="ignore").strip().lower()
+    # Second argument is usually a single-byte base-255 integer: 01 f0 01 01 01 10 <byte> 01 01 01 01 02
+    mi = re.search(rb"\x01\xf0\x01\x01\x01\x10(.)\x01\x01\x01\x01\x02", seg, re.S)
+    if mi:
+        no = max(0, mi.group(1)[0] - 1)
+    return base, no, f1 + 2
+
+
 def compile_hgo_script(
     day_num: int,
     data: bytes,
@@ -168,6 +210,8 @@ def compile_hgo_script(
     valid_ses: set[str],
     valid_bgms: set[str],
     valid_voices: set[str],
+    valid_chars: Optional[set[str]] = None,
+    pic_map: Optional[Dict[str, List[str]]] = None,
 ) -> Tuple[List[Tuple[int, List[int]]], StrTab, Dict[str, int]]:
     code_base, funcs = parse_functions(data)
     choices = parse_choice_tables(data, funcs)
@@ -290,13 +334,17 @@ def compile_hgo_script(
             if stem:
                 flush_pending(True)
                 if stem == "black":
+                    ops.append((OP_CLEAR_CHAR, [st.intern("")]))
                     ops.append((OP_BLACKOUT, []))
                     stats["bgs"] += 1
                 elif stem == "white":
+                    ops.append((OP_CLEAR_CHAR, [st.intern("")]))
                     ops.append((OP_CG, [st.intern("white")]))
                     ops.append((OP_FLASH, [st.intern("white"), st.intern("220")]))
                     stats["bgs"] += 1
                 elif stem in valid_bgs:
+                    if stem.startswith("e"):
+                        ops.append((OP_CLEAR_CHAR, [st.intern("")]))
                     ops.append((OP_CG, [st.intern(stem)]))
                     stats["bgs"] += 1
             pos = nxt
@@ -397,6 +445,38 @@ def compile_hgo_script(
                     continue
             pos += 6
             continue
+
+        # Character sprite calls: 04 10 "$top" / "$top_o" / "$top2" / "$top3"
+        if (
+            b == 0x04
+            and pos + 6 < end
+            and data[pos + 1] == 0x10
+            and data[pos + 2 : pos + 6] == b"$top"
+        ):
+            raw, after_name = _read_cstr(data, pos + 2, end)
+            fn_name = raw.decode("ascii", errors="ignore").lower()
+            if fn_name in ("$top", "$top_o", "$top2", "$top3"):
+                base, no, nxt = _parse_top_call_args(data, after_name, end)
+                if base is not None:
+                    flush_pending(True)
+                    if not base:
+                        ops.append((OP_CLEAR_CHAR, [st.intern("")]))
+                    elif pic_map and valid_chars:
+                        stems = pic_map.get(base, [])
+                        if stems:
+                            idx = min(max(0, no), len(stems) - 1)
+                            ch = stems[idx]
+                            if ch not in valid_chars:
+                                ch = stems[0]
+                            if ch in valid_chars:
+                                if fn_name in ("$top", "$top_o"):
+                                    ops.append((OP_CLEAR_CHAR, [st.intern("")]))
+                                ops.append(
+                                    (OP_CHAR, [st.intern(ch), st.intern("0"), st.intern("0"), st.intern("1")])
+                                )
+                                stats["chars"] = stats.get("chars", 0) + 1
+                    pos = nxt
+                    continue
 
         # Skip other 04 10 <funcname>\0 cleanly so strings inside function names never misparse.
         if b == 0x04 and pos + 1 < end and data[pos + 1] == 0x10:
