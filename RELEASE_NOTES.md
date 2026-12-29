@@ -1,3 +1,12 @@
+## v0.1.18
+
+- Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).
+- Synced launcher `APP_VERSION` to `0.1.18`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.17
 
 - Fixed **Gallery** classification for **Bible Black**: `Event CG` now recognizes `e*`, `f*`, and `a*` numbered CGs (`554` images instead of `0`), and `All CG` / `Scenery` hide utility cards (`black`, `white`, `kaisou`, `opscroll`).
