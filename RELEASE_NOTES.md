@@ -1,3 +1,16 @@
+## v0.1.23
+
+- **Fixed mid-sentence text truncation in `Original` style (`src/vn_render.cpp`):**
+  - Replaced the mismatched wrap width (`bw - 82` for sizing vs `bw - pad_x - pad_r` for drawing) with a single shared `text_max_w` pass.
+  - Raised the `Original` line cap from `4` to `7` lines and auto-expanded box height (`bh`) cleanly so long paragraphs never cut off mid-sentence.
+  - Bounded the `SYS` hexagram medallion radius (`med_r = 34`) so taller boxes never squeeze the text column narrower.
+- **Hard-break for long unbroken tokens (`SoftText::wrap_px`):** added UTF-8-safe character-level breaking when a single token exceeds `max_w`.
+- Synced `kVersion` and `APP_VERSION` to **`0.1.23`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.22
 
 - Synced `kVersion` and installer `APP_VERSION` to **`0.1.22`**.

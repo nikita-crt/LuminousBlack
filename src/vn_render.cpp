@@ -304,10 +304,20 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         // magic circle watermark, antique gold double metallic border, and right-side hexagram SYS
         // medallion. Constrained to 362px in Original 4:3 mode so text never overflows the stage.
         bw = (prefs.aspect_mode == 0) ? 362 : 466;
-        const int wrap_lines = static_cast<int>(
-            is_end_msg ? 2 : std::min<std::size_t>(max_lines, st.wrap_px(text, bw - 82, font_sz, body_kind).size()));
+        const int pad_x = 14;
+        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 9 : 11;
+        // Keep medallion size bounded so taller paragraphs never squeeze the text column narrower.
+        const int med_r = 34;
+        const int pad_r = med_r * 2 + 14;
+        const int text_max_w = std::max(120, bw - pad_x - pad_r);
+        const std::vector<std::string> lines =
+            is_end_msg ? std::vector<std::string>{} : st.wrap_px(text, text_max_w, font_sz, body_kind);
+        const int orig_max_lines = std::max(max_lines, 7);
+        const int shown_lines = is_end_msg
+                                    ? 2
+                                    : std::max(1, std::min(static_cast<int>(lines.size()), orig_max_lines));
         const int base_bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 94 : 78);
-        bh = std::max(base_bh, 18 + wrap_lines * line_h + (show_advance_prompt ? 10 : 6));
+        bh = std::max(base_bh, pad_y * 2 + shown_lines * line_h + 6);
         const int bx = (kScreenW - bw) / 2;
         const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
         const std::uint8_t bg_a =
@@ -382,7 +392,6 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         draw_rivet(bx + bw - 3, by + bh - 3);
 
         // Right-side protruding gold hexagram SYS medallion (slightly taller than the box, matching PC)
-        const int med_r = std::max(28, (bh + 8) / 2);
         const int mcx = bx + bw - med_r - 2;
         const int mcy = by + bh / 2;
         {
@@ -445,9 +454,6 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             st.draw_outlined(bx + 10, by - 16, speaker, {246, 216, 132, 255}, pc_out, sp_sz, FontKind::Title);
         }
 
-        const int pad_x = 14;
-        const int pad_r = med_r * 2 + 16;
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 9 : 11;
         if (is_end_msg) {
             st.draw_outlined(bx + pad_x, by + pad_y + 2, "End of converted scenario.", pc_fill, pc_out,
                              font_sz, body_kind);
@@ -455,9 +461,8 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
                              "Press Confirm for next scene, or Back for menu.", {236, 214, 168, 255}, pc_out,
                              std::max(10, font_sz - 1), body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x - pad_r, font_sz, body_kind);
             std::size_t budget = visible_chars;
-            for (int i = 0; i < static_cast<int>(lines.size()) && i < max_lines; ++i) {
+            for (int i = 0; i < static_cast<int>(lines.size()) && i < orig_max_lines; ++i) {
                 if (budget == 0)
                     break;
                 const std::string &full_line = lines[static_cast<std::size_t>(i)];
