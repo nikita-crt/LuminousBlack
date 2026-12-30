@@ -19,6 +19,8 @@ Bring your legal PC copy of **Bible Black** (ActiveSoft `A98SYS`) to **PSP**, **
 >
 > *Bible Black* is an adult visual novel (**18+ / NSFW**) containing sexually explicit scenes, **violence, occult/ritual themes, and mature horror elements**.
 >
+**Supported PC version:** *Bible Black* — PC Windows edition (ActiveSoft `A98SYS` `.PAK`).
+
 > This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy to build and run it.
 
 ---
