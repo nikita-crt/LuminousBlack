@@ -43,7 +43,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-APP_VERSION = "0.1.28"
+APP_VERSION = "0.1.29"
 GITHUB_REPO = "nikita-crt/LuminousBlack"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases"
@@ -298,10 +298,22 @@ def run_conversion(
         valid_voices: set[str] = set()
         has_voice_paks = info.get("VOICE.PAK") or info.get("VOICE2.PAK")
         if include_voices and has_voice_paks:
-            progress(0.60, "Transcoding VOICE.PAK + VOICE2.PAK -> voice.pak (~7,564 lines)...")
-            n_v, valid_voices = bbd.build_voices(base, data_out / "voice.pak", tmp, ref_voices, workers)
-            vp_mb = (data_out / "voice.pak").stat().st_size / 1048576
-            log(f"Packed {n_v:,} voice lines into voice.pak ({vp_mb:.1f} MB).")
+            existing_pak = target / "data" / "voice.pak"
+            existing_cnt = _read_lrpk_count(existing_pak)
+            if existing_cnt and existing_cnt >= 7000:
+                log(f"Reusing existing voice.pak ({existing_cnt:,} voice lines) — skipping re-encode.")
+                progress(0.82, f"Reusing existing voice.pak ({existing_cnt:,} lines)...")
+                valid_voices = set(ref_voices)
+            else:
+                cpu_n = os.cpu_count() or 4
+                v_workers = min(4, max(2, cpu_n - 1)) if os.name == "nt" else max(2, cpu_n)
+                progress(0.60, "Transcoding VOICE.PAK + VOICE2.PAK -> voice.pak (~7,564 lines)...")
+                n_v, valid_voices = bbd.build_voices(
+                    base, data_out / "voice.pak", tmp, ref_voices, v_workers,
+                    progress_cb=lambda d, t: progress(0.60 + 0.23 * (d / max(1, t)), f"Transcoding voices ({d:,} / {t:,})..."),
+                )
+                vp_mb = (data_out / "voice.pak").stat().st_size / 1048576
+                log(f"Packed {n_v:,} voice lines into voice.pak ({vp_mb:.1f} MB).")
         elif include_voices:
             log("Note: VOICE.PAK / VOICE2.PAK not found — skipping voices.")
 

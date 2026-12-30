@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -24,7 +25,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from PIL import Image
 
@@ -88,8 +89,31 @@ def _ffmpeg_to_ogg(src: Path, dst: Path, args_extra: List[str], ffmpeg_exe: str 
         return True
     cmd = [ffmpeg_exe, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)]
     cmd += args_extra + [str(dst)]
-    res = subprocess.run(cmd, check=False)
+    extra_kw = {"creationflags": 0x08000000} if os.name == "nt" else {}
+    res = subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **extra_kw)
     return res.returncode == 0 and dst.exists() and dst.stat().st_size > 0
+
+
+def _ffmpeg_batch_to_ogg(
+    items: List[Tuple[str, Path, Path]],
+    args_extra: List[str],
+    ffmpeg_exe: str = "ffmpeg",
+) -> List[str]:
+    """Transcode a batch of (stem, src_wav, dst_ogg) in ONE ffmpeg invocation (~32x fewer launches on Windows)."""
+    todo = [(stem, s, d) for stem, s, d in items if not (d.exists() and d.stat().st_size > 0)]
+    if not todo:
+        return [stem for stem, _, _ in items]
+    cmd = [ffmpeg_exe, "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
+    for _, s, _ in todo:
+        cmd += ["-i", str(s)]
+    for idx, (_, _, d) in enumerate(todo):
+        cmd += ["-map", f"{idx}:a"] + args_extra + [str(d)]
+    extra_kw = {"creationflags": 0x08000000} if os.name == "nt" else {}
+    res = subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **extra_kw)
+    if res.returncode == 0:
+        return [stem for stem, _, d in items if d.exists() and d.stat().st_size > 0]
+    # Fallback per file so one bad input never drops the entire batch.
+    return [stem for stem, s, d in items if _ffmpeg_to_ogg(s, d, args_extra, ffmpeg_exe)]
 
 
 def build_images(sys_pak: Dict[str, bytes], ref_bgs: Set[str], bg_dir: Path, workers: int) -> Tuple[int, Set[str]]:
@@ -184,7 +208,15 @@ def build_se(sys_pak: Dict[str, bytes], se_dir: Path, tmp_dir: Path, workers: in
     return len(valid), valid
 
 
-def build_voices(game_dir: Path, out_pak: Path, tmp_dir: Path, ref_voices: Set[str], workers: int) -> Tuple[int, Set[str]]:
+def build_voices(
+    game_dir: Path,
+    out_pak: Path,
+    tmp_dir: Path,
+    ref_voices: Set[str],
+    workers: int,
+    progress_cb: Optional[Callable[[int, int], None]] = None,
+    batch_size: int = 32,
+) -> Tuple[int, Set[str]]:
     tmp_wav = tmp_dir / "voice_wav"
     tmp_ogg = tmp_dir / "voice_ogg"
     shutil.rmtree(tmp_wav, ignore_errors=True)
@@ -219,23 +251,18 @@ def build_voices(game_dir: Path, out_pak: Path, tmp_dir: Path, ref_voices: Set[s
     valid: Set[str] = set()
     total = len(jobs)
     done = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {
-            ex.submit(
-                _ffmpeg_to_ogg,
-                s,
-                d,
-                ["-vn", "-ar", "22050", "-ac", "1", "-c:a", "libvorbis", "-q:a", "1"],
-                ffmpeg_exe,
-            ): stem
-            for stem, s, d in jobs
-        }
+    v_args = ["-vn", "-ar", "22050", "-ac", "1", "-c:a", "libvorbis", "-q:a", "1"]
+    batches = [jobs[i : i + batch_size] for i in range(0, total, batch_size)]
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        futs = [ex.submit(_ffmpeg_batch_to_ogg, b, v_args, ffmpeg_exe) for b in batches]
         for f in as_completed(futs):
-            if f.result():
-                valid.add(futs[f])
-            done += 1
-            if done % 1000 == 0 or done == total:
-                print(f"      voices transcoded: {done:,} / {total:,} ({len(valid):,} ok)", flush=True)
+            ok_stems = f.result()
+            valid.update(ok_stems)
+            done += len(ok_stems)
+            if progress_cb is not None:
+                progress_cb(min(done, total), total)
+            if done % 1024 < batch_size or done >= total:
+                print(f"      voices transcoded: {min(done, total):,} / {total:,} ({len(valid):,} ok)", flush=True)
 
     shutil.rmtree(tmp_wav, ignore_errors=True)
     pack_pak.pack_dir_to_pak(tmp_ogg, out_pak)

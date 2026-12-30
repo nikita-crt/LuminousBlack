@@ -1,3 +1,10 @@
+## v0.1.29
+
+- **Much faster Windows 11 voice conversion (`tools/build_black_data.py`, `tools/setup_gui.py`):** batched `ffmpeg` transcoding (32 WAVs per invocation — ~32× fewer `ffmpeg.exe` process launches & Windows Defender scans), added `CREATE_NO_WINDOW` on Windows, gentler worker cap (`min(4, max(2, cpu_count - 1))`), live GUI progress (`Transcoding voices (d / t)...`), and automatic reuse of an existing valid `voice.pak` (`>= 7,000` lines).
+- No script rebuild or `EBOOT.PBP` change required — this upgrade speeds up the Windows/Linux Setup installer.
+
+---
+
 ## v0.1.28
 
 - **99% fewer textbox draw calls (`src/vn_render.cpp`, `src/vn_engine.hpp`, `src/vn_engine.cpp`):** cached the protruding gold `SYS` hexagram medallion (`80×80`, 16 px GU-aligned, 25 KB) and crimson arcane watermark (`96×96`, 36 KB) into static textures — replacing ~325 `SDL_RenderDrawLine` + ~150 `cos`/`sin`/`sqrt` calls per frame with just **2 `SDL_RenderCopy` calls**, cleanly freed in `release_vram()` and `~VnEngine()`.
