@@ -486,14 +486,18 @@ void VnEngine::advance() {
         step_scenario(1);
         return;
     }
+    if (bg_fade_active_) {
+        clear_prev_bg();
+        return;
+    }
     if (waiting_ && !line_fully_shown_) {
         line_fully_shown_ = true;
-        line_done_elapsed_ = last_elapsed_;
+        line_done_elapsed_ = -1.f;
         return;
     }
     waiting_ = false;
     run_until_pause();
-    if (++lines_since_autosave_ >= 10) {
+    if (++lines_since_autosave_ >= 25) {
         lines_since_autosave_ = 0;
         save_progress();
     }

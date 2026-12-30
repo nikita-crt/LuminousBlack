@@ -231,6 +231,7 @@ class VnEngine {
     void show_toast(const std::string &msg, float duration = 1.6f);
     void release_vram();
     void restore_vram();
+    static void clear_render_fx_textures();
     void tick_playtime(float elapsed);
     void render(float elapsed, bool paused = false);
 

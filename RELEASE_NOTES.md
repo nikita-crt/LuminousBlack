@@ -1,3 +1,14 @@
+## v0.1.28
+
+- **99% fewer textbox draw calls (`src/vn_render.cpp`, `src/vn_engine.hpp`, `src/vn_engine.cpp`):** cached the protruding gold `SYS` hexagram medallion (`80×80`, 16 px GU-aligned, 25 KB) and crimson arcane watermark (`96×96`, 36 KB) into static textures — replacing ~325 `SDL_RenderDrawLine` + ~150 `cos`/`sin`/`sqrt` calls per frame with just **2 `SDL_RenderCopy` calls**, cleanly freed in `release_vram()` and `~VnEngine()`.
+- **Deferred FX clocks & responsive transitions (`src/vn_engine.cpp`, `src/vn_vm.cpp`, `src/vn_render.cpp`):** defers `bg_fade`, `flash`, `camera`, `zoom`, `shake`, `char_fade`, `move_char`, and `trans_start` until the first rendered frame (`-1.f`/`-2.f`) so Memory Stick I/O never eats animations; pauses typewriter/Auto Mode during active transitions and lets Confirm (`X`) finish transitions immediately without skipping unread dialogue.
+- **`SoftText` VRAM halving & `wrap_px` LRU cache (`src/soft_ui.hpp`, `src/soft_ui.cpp`):** renders pure-white glyph textures once and tints via hardware `SDL_SetTextureColorMod`/`AlphaMod` (cuts outlined/shadowed dialogue VRAM in half and stops fading alpha from thrashing cache), lowers PSP glyph cap to `48`, and caches the last 16 `wrap_px()` layouts to eliminate per-frame `TTF_SizeUTF8()` storms on 333 MHz MIPS.
+- **Reduced Memory Stick FAT32 wear (`src/vn_vm.cpp`, `src/vn_render.cpp`):** raised periodic autosave interval from every `10` to every `25` lines (scenario transitions, choices, and pause/exit still save immediately).
+- No script rebuild required — just update **`EBOOT.PBP`** (via Luminous Hub or GitHub Releases).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.28`**.
+
+---
+
 ## v0.1.27
 
 - **Instant memory-only Save/Load replay (`src/vn_engine.hpp`, `src/vn_saves.cpp`):** rewritten `load_state_file()` replays `0..saved.pc` in RAM with zero intermediate Memory Stick I/O, saves/restores `C <last_select>` (backward-compatible) for `OP_IF`/`OP_JUMP`, clears sprites on `OP_BLACKOUT` and `b0XX -> b0YY` scene cuts, and restores the date/location plaque (`plaque_date_`/`plaque_location_`), camera, and tone state.

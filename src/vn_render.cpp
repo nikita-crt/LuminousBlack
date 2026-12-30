@@ -63,7 +63,174 @@ Rgba character_dialogue_color(const std::string &speaker, bool dark_bg, Rgba fal
     return fallback;
 }
 
+SDL_Texture *g_blk_medallion_tex = nullptr;
+SDL_Renderer *g_blk_medallion_ren = nullptr;
+int g_blk_medallion_r = 0;
+
+SDL_Texture *g_blk_watermark_tex = nullptr;
+SDL_Renderer *g_blk_watermark_ren = nullptr;
+int g_blk_watermark_r = 0;
+
+void blend_px(std::uint32_t *buf, int w, int h, int x, int y, Rgba c) {
+    if (x < 0 || y < 0 || x >= w || y >= h || c.a == 0)
+        return;
+    std::uint32_t &dst = buf[y * w + x];
+    const std::uint32_t da = (dst >> 24) & 0xFFu;
+    if (da == 0 || c.a == 255) {
+        dst = (static_cast<std::uint32_t>(c.a) << 24) | (static_cast<std::uint32_t>(c.r) << 16) |
+              (static_cast<std::uint32_t>(c.g) << 8) | static_cast<std::uint32_t>(c.b);
+        return;
+    }
+    const std::uint32_t dr = (dst >> 16) & 0xFFu;
+    const std::uint32_t dg = (dst >> 8) & 0xFFu;
+    const std::uint32_t db = dst & 0xFFu;
+    const std::uint32_t sa = c.a;
+    const std::uint32_t inv = 255u - sa;
+    const std::uint32_t oa = sa + (da * inv) / 255u;
+    const std::uint32_t or_ = (c.r * sa + dr * inv) / 255u;
+    const std::uint32_t og = (c.g * sa + dg * inv) / 255u;
+    const std::uint32_t ob = (c.b * sa + db * inv) / 255u;
+    dst = (oa << 24) | (or_ << 16) | (og << 8) | ob;
+}
+
+void draw_line_buf(std::uint32_t *buf, int w, int h, int x0, int y0, int x1, int y1, Rgba c) {
+    int dx = std::abs(x1 - x0), sx = (x0 < x1) ? 1 : -1;
+    int dy = -std::abs(y1 - y0), sy = (y0 < y1) ? 1 : -1;
+    int err = dx + dy;
+    for (;;) {
+        blend_px(buf, w, h, x0, y0, c);
+        if (x0 == x1 && y0 == y1)
+            break;
+        const int e2 = err * 2;
+        if (e2 >= dy) {
+            err += dy;
+            x0 += sx;
+        }
+        if (e2 <= dx) {
+            err += dx;
+            y0 += sy;
+        }
+    }
+}
+
+void fill_disk_buf(std::uint32_t *buf, int w, int h, int cx, int cy, int rad, Rgba c) {
+    for (int dy = -rad; dy <= rad; ++dy) {
+        const int dx = static_cast<int>(std::sqrt(static_cast<float>(std::max(0, rad * rad - dy * dy))));
+        for (int x = cx - dx; x <= cx + dx; ++x)
+            blend_px(buf, w, h, x, cy + dy, c);
+    }
+}
+
+void draw_ring_buf(std::uint32_t *buf, int w, int h, int cx, int cy, int rad, Rgba c) {
+    constexpr int kSegs = 36;
+    int px = cx + rad;
+    int py = cy;
+    for (int i = 1; i <= kSegs; ++i) {
+        const float a = static_cast<float>(i) * (6.2831853f / kSegs);
+        const int nx = cx + static_cast<int>(std::round(std::cos(a) * rad));
+        const int ny = cy + static_cast<int>(std::round(std::sin(a) * rad));
+        draw_line_buf(buf, w, h, px, py, nx, ny, c);
+        px = nx;
+        py = ny;
+    }
+}
+
+SDL_Texture *get_blk_watermark_tex(SDL_Renderer *r, int outer_r) {
+    outer_r = std::max(14, std::min(44, outer_r));
+    if (g_blk_watermark_tex != nullptr && (g_blk_watermark_ren != r || g_blk_watermark_r != outer_r)) {
+        SDL_DestroyTexture(g_blk_watermark_tex);
+        g_blk_watermark_tex = nullptr;
+    }
+    if (g_blk_watermark_tex != nullptr)
+        return g_blk_watermark_tex;
+    // 96x96 (16px-aligned width for PSP GU, 36 KB VRAM — replaces 62 DrawLine + trig/frame!)
+    constexpr int kS = 96;
+    std::vector<std::uint32_t> px(kS * kS, 0u);
+    const int cx = kS / 2, cy = kS / 2;
+    const Rgba arc_c{138, 42, 42, 62};
+    draw_ring_buf(px.data(), kS, kS, cx, cy, outer_r, arc_c);
+    draw_ring_buf(px.data(), kS, kS, cx, cy, std::max(6, outer_r - 7), arc_c);
+    const int wr = std::max(6, outer_r - 7);
+    for (int t = 0; t < 2; ++t) {
+        const float off = (t == 0) ? -1.5707963f : 1.5707963f;
+        for (int i = 0; i < 3; ++i) {
+            const float a0 = off + static_cast<float>(i) * 2.0943951f;
+            const float a1 = off + static_cast<float>((i + 1) % 3) * 2.0943951f;
+            draw_line_buf(px.data(), kS, kS, cx + static_cast<int>(std::round(std::cos(a0) * wr)),
+                          cy + static_cast<int>(std::round(std::sin(a0) * wr)),
+                          cx + static_cast<int>(std::round(std::cos(a1) * wr)),
+                          cy + static_cast<int>(std::round(std::sin(a1) * wr)), arc_c);
+        }
+    }
+    g_blk_watermark_tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, kS, kS);
+    if (g_blk_watermark_tex != nullptr) {
+        SDL_UpdateTexture(g_blk_watermark_tex, nullptr, px.data(), kS * 4);
+        SDL_SetTextureBlendMode(g_blk_watermark_tex, SDL_BLENDMODE_BLEND);
+        g_blk_watermark_ren = r;
+        g_blk_watermark_r = outer_r;
+    }
+    return g_blk_watermark_tex;
+}
+
+SDL_Texture *get_blk_medallion_tex(SDL_Renderer *r, int med_r) {
+    med_r = std::max(16, std::min(36, med_r));
+    if (g_blk_medallion_tex != nullptr && (g_blk_medallion_ren != r || g_blk_medallion_r != med_r)) {
+        SDL_DestroyTexture(g_blk_medallion_tex);
+        g_blk_medallion_tex = nullptr;
+    }
+    if (g_blk_medallion_tex != nullptr)
+        return g_blk_medallion_tex;
+    // 80x80 (16px-aligned width for PSP GU, 25 KB VRAM — replaces ~263 DrawLine + trig/frame!)
+    constexpr int kS = 80;
+    std::vector<std::uint32_t> px(kS * kS, 0u);
+    const int cx = kS / 2, cy = kS / 2;
+    fill_disk_buf(px.data(), kS, kS, cx, cy, med_r, {30, 26, 18, 228});
+    draw_ring_buf(px.data(), kS, kS, cx, cy, med_r, {104, 80, 34, 235});
+    draw_ring_buf(px.data(), kS, kS, cx, cy, med_r - 1, {218, 182, 88, 240});
+    draw_ring_buf(px.data(), kS, kS, cx, cy, med_r - 3, {164, 132, 60, 200});
+    const int sr = med_r - 4;
+    for (int t = 0; t < 2; ++t) {
+        const float off = (t == 0) ? -1.5707963f : 1.5707963f;
+        for (int i = 0; i < 3; ++i) {
+            const float a0 = off + static_cast<float>(i) * 2.0943951f;
+            const float a1 = off + static_cast<float>((i + 1) % 3) * 2.0943951f;
+            const int x0 = cx + static_cast<int>(std::round(std::cos(a0) * sr));
+            const int y0 = cy + static_cast<int>(std::round(std::sin(a0) * sr));
+            const int x1 = cx + static_cast<int>(std::round(std::cos(a1) * sr));
+            const int y1 = cy + static_cast<int>(std::round(std::sin(a1) * sr));
+            draw_line_buf(px.data(), kS, kS, x0 + 1, y0 + 1, x1 + 1, y1 + 1, {92, 70, 28, 220});
+            draw_line_buf(px.data(), kS, kS, x0, y0, x1, y1, {232, 198, 106, 245});
+        }
+    }
+    const int inner_r = std::max(10, med_r / 2 - 2);
+    fill_disk_buf(px.data(), kS, kS, cx, cy, inner_r, {36, 30, 20, 240});
+    draw_ring_buf(px.data(), kS, kS, cx, cy, inner_r, {214, 178, 86, 240});
+    g_blk_medallion_tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, kS, kS);
+    if (g_blk_medallion_tex != nullptr) {
+        SDL_UpdateTexture(g_blk_medallion_tex, nullptr, px.data(), kS * 4);
+        SDL_SetTextureBlendMode(g_blk_medallion_tex, SDL_BLENDMODE_BLEND);
+        g_blk_medallion_ren = r;
+        g_blk_medallion_r = med_r;
+    }
+    return g_blk_medallion_tex;
+}
+
 } // namespace
+
+void VnEngine::clear_render_fx_textures() {
+    if (g_blk_medallion_tex != nullptr) {
+        SDL_DestroyTexture(g_blk_medallion_tex);
+        g_blk_medallion_tex = nullptr;
+        g_blk_medallion_ren = nullptr;
+        g_blk_medallion_r = 0;
+    }
+    if (g_blk_watermark_tex != nullptr) {
+        SDL_DestroyTexture(g_blk_watermark_tex);
+        g_blk_watermark_tex = nullptr;
+        g_blk_watermark_ren = nullptr;
+        g_blk_watermark_r = 0;
+    }
+}
 
 void VnEngine::render_choices(float elapsed) const {
     (void)elapsed;
@@ -326,48 +493,18 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         // Base dark charcoal panel
         ui_fill(r, bx, by, bw, bh, {24, 24, 22, bg_a});
 
-        // Subtle crimson arcane circle watermark clipped inside the left side of the textbox
-        {
+        // Subtle crimson arcane circle watermark clipped inside the left side of the textbox (1 cached draw call!)
+        if (SDL_Texture *wm = get_blk_watermark_tex(r, bh / 2 - 2)) {
             SDL_Rect prev_clip{};
             const bool had_clip = (SDL_RenderIsClipEnabled(r) == SDL_TRUE);
             if (had_clip)
                 SDL_RenderGetClipRect(r, &prev_clip);
             const SDL_Rect box_clip{bx + 3, by + 3, bw - 6, bh - 6};
             SDL_RenderSetClipRect(r, &box_clip);
-
-            auto draw_circle = [&](int cx, int cy, int rad, Rgba c) {
-                SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
-                constexpr int kSegs = 28;
-                int px = cx + rad;
-                int py = cy;
-                for (int i = 1; i <= kSegs; ++i) {
-                    const float a = static_cast<float>(i) * (6.2831853f / kSegs);
-                    const int nx = cx + static_cast<int>(std::round(std::cos(a) * rad));
-                    const int ny = cy + static_cast<int>(std::round(std::sin(a) * rad));
-                    SDL_RenderDrawLine(r, px, py, nx, ny);
-                    px = nx;
-                    py = ny;
-                }
-            };
             const int wcx = bx + 54;
             const int wcy = by + bh / 2 + 2;
-            const Rgba arc_c{138, 42, 42, 62};
-            draw_circle(wcx, wcy, bh / 2 - 2, arc_c);
-            draw_circle(wcx, wcy, bh / 2 - 9, arc_c);
-            // Subtle hexagram inside watermark
-            for (int t = 0; t < 2; ++t) {
-                const float off = (t == 0) ? -1.5707963f : 1.5707963f;
-                const int wr = bh / 2 - 9;
-                SDL_SetRenderDrawColor(r, arc_c.r, arc_c.g, arc_c.b, arc_c.a);
-                for (int i = 0; i < 3; ++i) {
-                    const float a0 = off + static_cast<float>(i) * 2.0943951f;
-                    const float a1 = off + static_cast<float>((i + 1) % 3) * 2.0943951f;
-                    SDL_RenderDrawLine(r, wcx + static_cast<int>(std::round(std::cos(a0) * wr)),
-                                       wcy + static_cast<int>(std::round(std::sin(a0) * wr)),
-                                       wcx + static_cast<int>(std::round(std::cos(a1) * wr)),
-                                       wcy + static_cast<int>(std::round(std::sin(a1) * wr)));
-                }
-            }
+            SDL_Rect wdst{wcx - 48, wcy - 48, 96, 96};
+            SDL_RenderCopy(r, wm, nullptr, &wdst);
             if (had_clip)
                 SDL_RenderSetClipRect(r, &prev_clip);
             else
@@ -391,54 +528,12 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         draw_rivet(bx + 2, by + bh - 3);
         draw_rivet(bx + bw - 3, by + bh - 3);
 
-        // Right-side protruding gold hexagram SYS medallion (slightly taller than the box, matching PC)
+        // Right-side protruding gold hexagram SYS medallion (1 cached 80x80 GU-aligned draw call!)
         const int mcx = bx + bw - med_r - 2;
         const int mcy = by + bh / 2;
-        {
-            auto draw_ring = [&](int rad, Rgba c) {
-                SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
-                constexpr int kSegs = 28;
-                int px = mcx + rad;
-                int py = mcy;
-                for (int i = 1; i <= kSegs; ++i) {
-                    const float a = static_cast<float>(i) * (6.2831853f / kSegs);
-                    const int nx = mcx + static_cast<int>(std::round(std::cos(a) * rad));
-                    const int ny = mcy + static_cast<int>(std::round(std::sin(a) * rad));
-                    SDL_RenderDrawLine(r, px, py, nx, ny);
-                    px = nx;
-                    py = ny;
-                }
-            };
-            auto fill_disk = [&](int rad, Rgba c) {
-                SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
-                for (int dy = -rad; dy <= rad; ++dy) {
-                    const int dx = static_cast<int>(std::sqrt(std::max(0, rad * rad - dy * dy)));
-                    SDL_RenderDrawLine(r, mcx - dx, mcy + dy, mcx + dx, mcy + dy);
-                }
-            };
-            fill_disk(med_r, {30, 26, 18, 228});
-            draw_ring(med_r, {104, 80, 34, 235});
-            draw_ring(med_r - 1, {218, 182, 88, 240});
-            draw_ring(med_r - 3, {164, 132, 60, 200});
-
-            const int sr = med_r - 4;
-            for (int t = 0; t < 2; ++t) {
-                const float off = (t == 0) ? -1.5707963f : 1.5707963f;
-                for (int i = 0; i < 3; ++i) {
-                    const float a0 = off + static_cast<float>(i) * 2.0943951f;
-                    const float a1 = off + static_cast<float>((i + 1) % 3) * 2.0943951f;
-                    const int x0 = mcx + static_cast<int>(std::round(std::cos(a0) * sr));
-                    const int y0 = mcy + static_cast<int>(std::round(std::sin(a0) * sr));
-                    const int x1 = mcx + static_cast<int>(std::round(std::cos(a1) * sr));
-                    const int y1 = mcy + static_cast<int>(std::round(std::sin(a1) * sr));
-                    SDL_SetRenderDrawColor(r, 92, 70, 28, 220);
-                    SDL_RenderDrawLine(r, x0 + 1, y0 + 1, x1 + 1, y1 + 1);
-                    SDL_SetRenderDrawColor(r, 232, 198, 106, 245);
-                    SDL_RenderDrawLine(r, x0, y0, x1, y1);
-                }
-            }
-            fill_disk(std::max(10, med_r / 2 - 2), {36, 30, 20, 240});
-            draw_ring(std::max(10, med_r / 2 - 2), {214, 178, 86, 240});
+        if (SDL_Texture *med = get_blk_medallion_tex(r, med_r)) {
+            SDL_Rect mdst{mcx - 40, mcy - 40, 80, 80};
+            SDL_RenderCopy(r, med, nullptr, &mdst);
             st.draw_center(mcx, mcy - 5, "SYS", {244, 214, 132, 255}, 9, FontKind::Title);
         }
 
@@ -569,7 +664,9 @@ void VnEngine::render(float elapsed, bool paused) {
 
     // Smooth camera pan offset
     int cam_dx = cam_to_x_, cam_dy = cam_to_y_;
-    if (cam_start_ >= 0.f) {
+    if (cam_start_ != -1.f) {
+        if (cam_start_ < 0.f)
+            cam_start_ = elapsed;
         const float ct = (elapsed - cam_start_) / std::max(0.05f, cam_dur_);
         if (ct >= 1.0f)
             cam_start_ = -1.f;
@@ -629,6 +726,8 @@ void VnEngine::render(float elapsed, bool paused) {
     fill(renderer_, 0, 0, kScreenW, kScreenH, 0, 0, 0, 255);
 
     if (bg_fade_active_) {
+        if (bg_fade_start_ < 0.f)
+            bg_fade_start_ = elapsed;
         const float t = (elapsed - bg_fade_start_) / std::max(0.05f, bg_fade_dur_);
         if (t >= 1.0f) {
             clear_prev_bg();
@@ -663,12 +762,16 @@ void VnEngine::render(float elapsed, bool paused) {
                 continue;
             }
             std::uint8_t alpha = 255;
-            if (textbox_prefs_.screen_effects && slot.fade_start >= 0.f) {
+            if (textbox_prefs_.screen_effects && slot.fade_start != -1.f) {
+                if (slot.fade_start < 0.f)
+                    slot.fade_start = elapsed;
                 const float ct = (elapsed - slot.fade_start) / std::max(0.06f, char_fade_dur);
                 if (ct < 1.f)
                     alpha = static_cast<std::uint8_t>(std::max(0.f, ct) * 255.f);
             }
-            if (slot.move_start >= 0.f) {
+            if (slot.move_start != -1.f) {
+                if (slot.move_start < 0.f)
+                    slot.move_start = elapsed;
                 const float mt = (elapsed - slot.move_start) / std::max(0.05f, slot.move_dur);
                 if (mt >= 1.0f) {
                     slot.x = slot.move_to_x;
@@ -724,6 +827,8 @@ void VnEngine::render(float elapsed, bool paused) {
     }
 
     if (flash_active_) {
+        if (flash_start_ < 0.f)
+            flash_start_ = elapsed;
         const float ft = (elapsed - flash_start_) / std::max(0.05f, flash_dur_);
         if (ft >= 1.0f)
             flash_active_ = false;
@@ -762,7 +867,8 @@ void VnEngine::render(float elapsed, bool paused) {
         !skip_mode_) {
         cps = std::max(14.f, static_cast<float>(line_.size()) / (last_voice_dur_sec_ * 0.90f));
     }
-    if (!paused && waiting_ && !line_fully_shown_ && cps > 0.f) {
+    const bool in_transition = bg_fade_active_;
+    if (!paused && !in_transition && waiting_ && !line_fully_shown_ && cps > 0.f) {
         if (line_start_elapsed_ < 0.f)
             line_start_elapsed_ = elapsed;
         const float dt = std::max(0.f, elapsed - line_start_elapsed_);
@@ -773,7 +879,7 @@ void VnEngine::render(float elapsed, bool paused) {
         } else {
             vis_chars = calc;
         }
-    } else if (!paused && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
+    } else if (!paused && !in_transition && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
         line_done_elapsed_ = elapsed;
     }
 
@@ -781,7 +887,7 @@ void VnEngine::render(float elapsed, bool paused) {
     // and waits for active voice lines to finish before starting the reading pause!
     const float raw_auto = auto_mode_delay_sec(textbox_prefs_.auto_speed);
     const float auto_delay = auto_mode_ ? (raw_auto > 0.f ? raw_auto : 2.6f) : raw_auto;
-    if (!paused && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
+    if (!paused && !in_transition && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
         !backlog_open_) {
         if (textbox_prefs_.auto_wait_voice && is_voice_playing()) {
             // Keep resetting the post-voice pause clock until the voice line finishes speaking.
@@ -791,7 +897,7 @@ void VnEngine::render(float elapsed, bool paused) {
             run_until_pause();
             // Prevent 1-frame flash of the new line using the previous line's vis_chars.
             vis_chars = line_fully_shown_ ? line_.size() : 0u;
-            if (++lines_since_autosave_ >= 10) {
+            if (++lines_since_autosave_ >= 25) {
                 lines_since_autosave_ = 0;
                 save_progress();
             }
@@ -801,9 +907,11 @@ void VnEngine::render(float elapsed, bool paused) {
     const UiTheme &theme = (active_theme_ != nullptr)
                                ? *active_theme_
                                : get_theme(light_theme_ ? ThemeId::SoraSky8Bit : ThemeId::NightRabbit);
-    draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
-                        waiting_ && line_fully_shown_, ended_, vis_chars);
-    render_quick_bar(theme);
+    if (!in_transition) {
+        draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
+                            waiting_ && line_fully_shown_, ended_, vis_chars);
+        render_quick_bar(theme);
+    }
 
     // Top-right translucent status pill (scenario + Auto/Skip + Log)
     SoftText &st = soft_text();
@@ -885,6 +993,5 @@ void VnEngine::render(float elapsed, bool paused) {
         st.draw_center(14 + tw / 2, 11, toast_msg_, {255, 255, 255, 255}, 10, FontKind::Body);
     }
 }
-
 
 } // namespace lr
