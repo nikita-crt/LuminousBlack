@@ -1,3 +1,11 @@
+## v0.1.27
+
+- **Instant memory-only Save/Load replay (`src/vn_engine.hpp`, `src/vn_saves.cpp`):** rewritten `load_state_file()` replays `0..saved.pc` in RAM with zero intermediate Memory Stick I/O, saves/restores `C <last_select>` (backward-compatible) for `OP_IF`/`OP_JUMP`, clears sprites on `OP_BLACKOUT` and `b0XX -> b0YY` scene cuts, and restores the date/location plaque (`plaque_date_`/`plaque_location_`), camera, and tone state.
+- No script rebuild required — just update **`EBOOT.PBP`** (via Luminous Hub or GitHub Releases).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.27`**.
+
+---
+
 ## v0.1.26
 
 - **Fixed pose-clone sprites (`src/vn_engine.cpp`):** `char_slot_key()` now maps ActiveSoft `k##*` sprites by their 3-character ID (`k01`..`k16`) instead of 4 chars (`k01a` vs `k01b`), so pose/outfit changes swap cleanly in place instead of spawning duplicate character clones.
