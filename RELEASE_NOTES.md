@@ -1,3 +1,15 @@
+## v0.1.26
+
+- **Fixed pose-clone sprites (`src/vn_engine.cpp`):** `char_slot_key()` now maps ActiveSoft `k##*` sprites by their 3-character ID (`k01`..`k16`) instead of 4 chars (`k01a` vs `k01b`), so pose/outfit changes swap cleanly in place instead of spawning duplicate character clones.
+- **Fixed ghost characters across location cuts (`src/vn_vm.cpp`):** `OP_CG` now clears active character sprites when switching between different `b0XX → b0YY` room backgrounds (fixes **81** location cuts across *Bible Black*).
+- **PSP GU safety (`src/vn_engine.cpp`):** added `clamp_char_surface()` width guard (`<= 480 px`) and `std::stable_sort` for deterministic sprite Z-order.
+- No script rebuild required — just update **`EBOOT.PBP`** (via Luminous Hub or GitHub Releases).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.26`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.25
 
 - **Setup Launcher reliability & Windows/Linux polish (`tools/setup_gui.py`, `tools/setup_base.py`):**
